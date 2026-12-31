@@ -1,0 +1,42 @@
+.explanation {
+  margin-bottom: var(--space-5);
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.deliveries {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.delivery {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card);
+  overflow-wrap: anywhere;
+}
+
+.application {
+  font-weight: 600;
+}
+
+.detail {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.detail:empty {
+  display: none;
+}
+
+.more {
+  display: grid;
+  justify-items: center;
+  margin-top: var(--space-4);
+}

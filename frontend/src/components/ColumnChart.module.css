@@ -1,0 +1,138 @@
+.chart {
+  --plot-height: 11rem;
+
+  display: flex;
+  gap: var(--space-2);
+  container-type: inline-size;
+  /* Room for the number that a column shows above the plot. */
+  padding-top: var(--space-6);
+}
+
+.axis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  /* Each number has its middle on its line. */
+  height: calc(var(--plot-height) + 1rem);
+  margin-block: -0.5rem;
+  color: var(--ink-soft);
+  font-size: var(--text-tiny);
+  font-variant-numeric: tabular-nums;
+  line-height: 1rem;
+  text-align: right;
+}
+
+.columns {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  /* The lines at the top, in the middle and at the bottom of the plot. */
+  background:
+    linear-gradient(var(--hairline), var(--hairline)) 0 0 / 100% 1px no-repeat,
+    linear-gradient(var(--hairline), var(--hairline)) 0 calc(var(--plot-height) / 2) / 100% 1px
+      no-repeat,
+    linear-gradient(var(--control-edge), var(--control-edge)) 0 var(--plot-height) / 100% 1px
+      no-repeat;
+}
+
+/* As high as the plot, so that a short column is as easy to point at as a tall one. */
+.column {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+
+.column:hover {
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+}
+
+.slot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: var(--plot-height);
+}
+
+.bar {
+  width: min(60%, 1.5rem);
+  border-radius: 0.25rem 0.25rem 0 0;
+  background: var(--accent);
+  transition: height var(--slow) var(--ease-out);
+}
+
+.shortLabel {
+  display: block;
+  /* A label may be wider than its column, and then has to stay centred. */
+  margin: var(--space-2) -0.5rem 0;
+  color: var(--ink-soft);
+  font-size: var(--text-tiny);
+}
+
+/* In a narrow card, every other label makes room for the next one. */
+@container (max-width: 24rem) {
+  .column:nth-last-child(even) .shortLabel {
+    visibility: hidden;
+  }
+}
+
+/* Above the plot, so that it covers no column. */
+.tooltip {
+  position: absolute;
+  z-index: 1;
+  bottom: calc(100% + var(--space-1));
+  left: 0;
+  visibility: hidden;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-small);
+  background: var(--paper);
+  box-shadow: var(--shadow-menu);
+  font-size: var(--text-small);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* In the right half it opens to the left, so that it stays inside the card. */
+.column:nth-child(n + 7) .tooltip {
+  right: 0;
+  left: auto;
+}
+
+.column:hover .tooltip {
+  visibility: visible;
+}
+
+.details {
+  margin-top: var(--space-4);
+  font-size: var(--text-small);
+}
+
+.details summary {
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.table {
+  margin-top: var(--space-2);
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: var(--space-1) var(--space-6) var(--space-1) 0;
+  border-bottom: 1px solid var(--hairline);
+  font-weight: 400;
+  text-align: left;
+}
+
+.table thead th {
+  color: var(--ink-soft);
+}
+
+.table th:last-child,
+.table td:last-child {
+  padding-right: 0;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}

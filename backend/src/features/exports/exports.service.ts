@@ -9,6 +9,7 @@ import { loadNames } from '../audit/history.repository.js';
 import { requireCan, type UserActor } from '../auth/permissions.js';
 import { lockOrganisationForShare } from '../organisations/organisations.repository.js';
 import { describeFilters, recordsIn } from './describe-filters.js';
+import { exportJob } from './export-job.js';
 import {
   findOwnExport,
   insertExport,
@@ -18,9 +19,6 @@ import {
 
 /** How many exports the list shows. Files don't last long, so there are seldom more. */
 const MAX_LISTED = 20;
-
-/** Someone waits for the file, so it should be clear within minutes that it won't come. */
-const MAX_ATTEMPTS = 4;
 
 /** CSV files of applications. Everyone sees and downloads only the ones they asked for. */
 export interface ExportsService {
@@ -70,11 +68,7 @@ export function createExportsService({ db, storage, clock }: ExportsDependencies
       const exportId = await withTransaction(db, async (tx) => {
         await lockOrganisationForShare(tx, organisationId);
         const id = await insertExport(tx, actor, input);
-        await enqueueJob(tx, {
-          queue: 'export',
-          payload: { organisationId, exportId: id },
-          maxAttempts: MAX_ATTEMPTS,
-        });
+        await enqueueJob(tx, exportJob({ organisationId, exportId: id }));
         return id;
       });
       return get(actor, exportId);

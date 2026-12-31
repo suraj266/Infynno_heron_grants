@@ -34,8 +34,8 @@ export function requestLog(logger: Logger): RequestHandler {
     // The error itself has already been logged by the error handler.
     customErrorObject: (req, res, _error, value: { durationMs: number }) =>
       describeRequest(req, res, value),
-    // Load balancers ask every few seconds.
-    autoLogging: { ignore: (req) => req.originalUrl.startsWith('/health/') },
+    // Load balancers and monitoring ask every few seconds.
+    autoLogging: { ignore: (req) => /^\/(health\/|metrics$)/.test(req.originalUrl) },
   });
 }
 

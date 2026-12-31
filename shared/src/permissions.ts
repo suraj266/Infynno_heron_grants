@@ -32,6 +32,8 @@ export const PERMISSIONS = [
   'api_keys.manage',
   'webhooks.manage',
   'reports.view',
+  /** See what failed in the background, and run it again. */
+  'failures.manage',
   'audit.view',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];

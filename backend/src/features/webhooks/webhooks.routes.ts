@@ -1,4 +1,4 @@
-import { createWebhookSchema, updateWebhookSchema } from '@heron/shared';
+import { createWebhookSchema, pagingSchema, updateWebhookSchema } from '@heron/shared';
 import { Router, type RequestHandler } from 'express';
 import { requirePermission } from '../../middleware/require-permission.js';
 import { currentSession } from '../../middleware/session.js';
@@ -30,6 +30,19 @@ export function webhooksRoutes(webhooks: WebhooksService, requireSession: Reques
     const webhookId = parseId(req.params.id);
     await webhooks.remove(currentSession(req).actor, webhookId, req.requestId);
     res.status(204).end();
+  });
+
+  router.get('/:id/deliveries', async (req, res) => {
+    const webhookId = parseId(req.params.id);
+    const paging = parseInput(pagingSchema, req.query);
+    res.json(await webhooks.listDeliveries(currentSession(req).actor, webhookId, paging));
+  });
+
+  router.post('/:id/deliveries/:deliveryId/resend', async (req, res) => {
+    const webhookId = parseId(req.params.id);
+    const deliveryId = parseId(req.params.deliveryId);
+    const { actor } = currentSession(req);
+    res.json(await webhooks.resend(actor, { webhookId, deliveryId }, req.requestId));
   });
 
   return router;

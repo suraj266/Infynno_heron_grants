@@ -3,6 +3,7 @@ import { DateField } from '../../components/DateField';
 import { TextField } from '../../components/TextField';
 import { TimeField } from '../../components/TimeField';
 import type { FieldBinding } from '../../components/useForm';
+import { localDateAndTime } from '../../lib/dates';
 import { useCurrentUser } from '../auth/currentUser';
 import styles from './RoundFields.module.css';
 import type { RoundValues } from './roundValues';
@@ -33,7 +34,12 @@ export function RoundFields({ field, currency, children }: RoundFieldsProps) {
         {...field('budgetMinor')}
       />
       <div className={styles.closing}>
-        <DateField label="Closing date" describedBy={closingNoteId} {...field('closesOn')} />
+        <DateField
+          label="Closing date"
+          describedBy={closingNoteId}
+          min={localDateAndTime(new Date(), organisation.timezone)?.date}
+          {...field('closesOn')}
+        />
         <TimeField label="Closing time" describedBy={closingNoteId} {...field('closesTime')} />
         <div className={styles.closingNote} id={closingNoteId}>
           <p>

@@ -8,7 +8,7 @@ import { Loading } from '../../components/Loading';
 import { useToast } from '../../components/toastContext';
 import { useForm } from '../../components/useForm';
 import { RoundFields } from './RoundFields';
-import { toRoundBody } from './roundValues';
+import { toRoundBody, withFutureClosing } from './roundValues';
 
 /** Adds a funding round, starting from the organisation's currency and usual closing time. */
 export function NewRoundDrawer({ onClose }: { onClose: () => void }) {
@@ -36,7 +36,7 @@ function NewRoundForm({ settings, onClose }: NewRoundFormProps) {
       closesOn: '',
       closesTime: settings.defaultClosingTime,
     },
-    schema: createRoundSchema,
+    schema: withFutureClosing(createRoundSchema, settings.timezone),
     toBody: toRoundBody,
     onSubmit: async (body) => {
       const { name } = await createRound(body);

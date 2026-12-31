@@ -8,15 +8,10 @@ import { withTransaction } from '../../infrastructure/transaction.js';
 import { enqueueJob } from '../../jobs/jobs.repository.js';
 import { recordAudit } from '../audit/record-audit.js';
 import type { Actor } from '../auth/permissions.js';
+import { readingJob } from '../extraction/reading-job.js';
 import { lockOrganisationForShare } from '../organisations/organisations.repository.js';
 import { findRound } from '../rounds/rounds.repository.js';
 import { findByExternalReference, insertApplication } from './applications.repository.js';
-
-/**
- * Only failures that may pass are tried again, such as a file storage that is away. Five attempts
- * cover about 13 minutes, and then people can enter the values themselves.
- */
-const MAX_READING_ATTEMPTS = 5;
 
 /** A file for a round, already checked to be a PDF. */
 export interface ApplicationUpload {
@@ -111,11 +106,7 @@ export async function uploadApplication(
           }),
         },
       });
-      await enqueueJob(tx, {
-        queue: 'extraction',
-        payload: { organisationId, applicationId: id },
-        maxAttempts: MAX_READING_ATTEMPTS,
-      });
+      await enqueueJob(tx, readingJob({ organisationId, applicationId: id }));
       isCommitting = true;
       return { id, isNew: true };
     });

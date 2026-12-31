@@ -219,7 +219,7 @@ describe('The application list', () => {
 });
 
 describe('Who sees applications', () => {
-  it('shows the latest ones on Home, each with a link to it', async () => {
+  it('shows the latest ones on the dashboard, each with a link to it', async () => {
     const { latestQuery } = startListApi();
     renderApp('/');
 

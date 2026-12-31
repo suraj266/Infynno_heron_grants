@@ -1,0 +1,14 @@
+flowchart TB
+  start(["Officer presses Send to review"]) --> lock["Lock the application row"]
+  lock --> ready{"Eligibility state, applicant linked,<br/>amount and programme filled in?"}
+  ready -->|no| refuse1["Refuse and say what is missing"]
+  ready -->|yes| late{"Late and not accepted<br/>by an Admin?"}
+  late -->|yes| refuse2["Refuse: an Admin must accept it first"]
+  late -->|no| rules["Check enabled rules in the Admin's order"]
+  rules --> match{"First rule that matches"}
+  match -->|"none"| def["Default: 2 Reviewers, Normal"]
+  match -->|"require N reviews"| req["Copy N, group and priority<br/>onto the application"]
+  match -->|"decline"| dec["Declined, with the rule's reason"]
+  def --> review["In review"]
+  req --> review
+  review --> mail["Email eligible people in the group<br/>(not the sender, not those with a conflict)"]

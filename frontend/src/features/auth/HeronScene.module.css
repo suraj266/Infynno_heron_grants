@@ -29,8 +29,10 @@
   line-height: 1.15;
 }
 
+/* The landscape goes on outside the drawing, up to the edges of the scene. */
 .drawing {
   display: block;
+  overflow: visible;
   width: 100%;
   height: 100%;
 }

@@ -68,7 +68,7 @@ export function AppLayout({ navigation, mainAction }: AppLayoutProps) {
         </header>
 
         <main id={CONTENT_ID} className={styles.content} tabIndex={-1}>
-          <Outlet context={reachablePages} />
+          <Outlet />
         </main>
       </div>
     </ToastProvider>

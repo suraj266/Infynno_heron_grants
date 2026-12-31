@@ -1,0 +1,46 @@
+erDiagram
+  applications |o--o{ audit_events : "history"
+  users |o--o{ audit_events : "did"
+  api_keys |o--o{ audit_events : "did"
+  webhook_endpoints ||--o{ webhook_endpoint_events : "subscribes to"
+  webhook_endpoints ||--o{ webhook_deliveries : "is sent"
+  applications ||--o{ webhook_deliveries : "is about"
+  users ||--o{ exports : "requests"
+  audit_events {
+    bigint id PK
+    enum actor_type "user, api_key, system"
+    varchar action
+    varchar entity_type
+    bigint entity_id
+    json changes "from and to"
+    datetime created_at "append-only table"
+  }
+  webhook_endpoints {
+    bigint id PK
+    varchar url
+    varbinary secret_encrypted
+    boolean enabled
+  }
+  webhook_deliveries {
+    bigint id PK
+    char event_id "same on every retry"
+    enum event_type
+    json payload
+    enum status
+    smallint attempts
+  }
+  exports {
+    bigint id PK
+    json filters
+    enum status
+    int rows_written
+    varchar storage_key
+  }
+  jobs {
+    bigint id PK
+    enum queue "extraction, email, webhook, export, maintenance"
+    json payload
+    enum status "ready, running, dead"
+    datetime run_at "or lease end"
+    tinyint attempts
+  }

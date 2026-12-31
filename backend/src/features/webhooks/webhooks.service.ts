@@ -2,19 +2,26 @@ import { randomBytes } from 'node:crypto';
 import type {
   CreatedWebhook,
   CreateWebhookInput,
+  LoggedDelivery,
+  Page,
+  PagingInput,
   UpdateWebhookInput,
   Webhook,
 } from '@heron/shared';
-import { invalidFields, recordNotFound } from '../../errors.js';
+import { AppError, invalidFields, recordNotFound } from '../../errors.js';
 import type { Database } from '../../infrastructure/database.js';
 import { readDatabaseTime } from '../../infrastructure/database-time.js';
 import type { Encryption } from '../../infrastructure/encryption.js';
+import { decodeCursor, toPage } from '../../infrastructure/keyset.js';
 import { withTransaction } from '../../infrastructure/transaction.js';
+import { enqueueAgain } from '../../jobs/jobs.repository.js';
 import { changesBetween, recordAudit } from '../audit/record-audit.js';
 import { requireCan, type Actor } from '../auth/permissions.js';
 import { lockOrganisationForShare } from '../organisations/organisations.repository.js';
 import { findAddressProblem } from './webhook-address.js';
+import { listDeliveries, lockDelivery, restartDelivery } from './webhook-deliveries.repository.js';
 import {
+  findWebhook,
   getWebhook,
   insertWebhook,
   listWebhooks,
@@ -42,6 +49,21 @@ export interface WebhooksService {
   ): Promise<Webhook>;
   /** Sends nothing to it any more. Its row stays, because the deliveries refer to it. */
   remove(actor: Actor, webhookId: number, requestId: string): Promise<void>;
+  /** One page of what was sent to a webhook and how that went, the newest first. */
+  listDeliveries(
+    actor: Actor,
+    webhookId: number,
+    paging: PagingInput,
+  ): Promise<Page<LoggedDelivery>>;
+  /**
+   * Sends something again, whether or not it arrived: the receiver may have lost it. It says the
+   * same as before, also if the application has changed since.
+   */
+  resend(
+    actor: Actor,
+    delivery: { webhookId: number; deliveryId: number },
+    requestId: string,
+  ): Promise<LoggedDelivery>;
 }
 
 interface WebhooksDependencies {
@@ -134,6 +156,61 @@ export function createWebhooksService({
           entityType: 'webhook',
           entityId: webhookId,
         });
+      });
+    },
+
+    async listDeliveries(actor, webhookId, { cursor, limit }) {
+      requireCan(actor, 'webhooks.manage');
+      const { organisationId } = actor;
+      if (!(await findWebhook(db, organisationId, webhookId))) throw recordNotFound('webhook');
+      const deliveries = await listDeliveries(db, actor, webhookId, {
+        afterId: cursor === undefined ? undefined : decodeCursor(cursor).id,
+        limit: limit + 1,
+      });
+      // The id alone gives the order, so there is no other value to continue from.
+      return toPage(deliveries, limit, ({ id }) => ({ value: null, id }));
+    },
+
+    async resend(actor, { webhookId, deliveryId }, requestId) {
+      requireCan(actor, 'webhooks.manage');
+      const { organisationId } = actor;
+      const key = { organisationId, deliveryId };
+      return withTransaction(db, async (tx) => {
+        await lockOrganisationForShare(tx, organisationId);
+        const webhook = await lockWebhook(tx, organisationId, webhookId);
+        if (!webhook) throw recordNotFound('webhook');
+        const delivery = await lockDelivery(tx, actor, { webhookId, deliveryId });
+        if (!delivery) throw recordNotFound('delivery');
+        if (!webhook.enabled) {
+          throw new AppError(
+            'conflict',
+            'webhook_off',
+            'Turn this webhook on before you send again',
+          );
+        }
+        if (delivery.status === 'pending') {
+          throw new AppError('conflict', 'delivery_pending', 'This is already waiting to be sent');
+        }
+
+        await restartDelivery(tx, key);
+        await enqueueAgain(tx, { queue: 'webhook', payload: { ...key } });
+        await recordAudit(tx, {
+          actor,
+          requestId,
+          action: 'webhook.resent',
+          entityType: 'webhook',
+          entityId: webhookId,
+          applicationId: delivery.application.id,
+          changes: { event: { from: null, to: delivery.event } },
+        });
+        return {
+          ...delivery,
+          status: 'pending',
+          attempts: 0,
+          statusCode: null,
+          error: null,
+          deliveredAt: null,
+        };
       });
     },
   };

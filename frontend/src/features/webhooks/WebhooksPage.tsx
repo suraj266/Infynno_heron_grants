@@ -12,6 +12,7 @@ import { useToast } from '../../components/toastContext';
 import { useFocusAfterChange } from '../../lib/useFocusAfterChange';
 import { EditWebhookDrawer } from './EditWebhookDrawer';
 import { NewWebhookDrawer } from './NewWebhookDrawer';
+import { DeliveriesDrawer } from './DeliveriesDrawer';
 import { WebhookCard } from './WebhookCard';
 import styles from './WebhooksPage.module.css';
 
@@ -22,6 +23,7 @@ export function WebhooksPage() {
   const showToast = useToast();
   const [opened, setOpened] = useState<Webhook | 'new'>();
   const [deleting, setDeleting] = useState<Webhook>();
+  const [inspected, setInspected] = useState<Webhook>();
   const listRef = useRef<HTMLDivElement>(null);
   const focusAfterChange = useFocusAfterChange(`${webhooks?.length} ${deleting?.id}`);
   const close = () => setOpened(undefined);
@@ -58,6 +60,7 @@ export function WebhooksPage() {
                   webhook={webhook}
                   onEdit={() => setOpened(webhook)}
                   onDelete={() => setDeleting(webhook)}
+                  onShowDeliveries={() => setInspected(webhook)}
                 />
               </li>
             ))}
@@ -68,6 +71,9 @@ export function WebhooksPage() {
       {opened === 'new' && <NewWebhookDrawer onClose={close} />}
       {opened !== undefined && opened !== 'new' && (
         <EditWebhookDrawer webhook={opened} onClose={close} />
+      )}
+      {inspected && (
+        <DeliveriesDrawer webhook={inspected} onClose={() => setInspected(undefined)} />
       )}
       {deleting && (
         <ConfirmDialog

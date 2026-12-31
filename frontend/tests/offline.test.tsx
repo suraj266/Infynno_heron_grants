@@ -41,7 +41,7 @@ describe('when the browser says it is offline', () => {
 
     api.on('PATCH /api/me', () => ok(officer));
     announce('online');
-    await user.click(screen.getByRole('link', { name: 'Home' }));
+    await user.click(screen.getByRole('link', { name: 'Dashboard' }));
     await screen.findByText('Your account');
     expect(api.received('PATCH /api/me')).toHaveLength(1);
   });

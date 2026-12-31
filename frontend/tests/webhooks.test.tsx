@@ -1,4 +1,4 @@
-import type { CreatedWebhook, Webhook } from '@heron/shared';
+import type { CreatedWebhook, LoggedDelivery, Page, Webhook } from '@heron/shared';
 import { screen, waitFor, within } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
@@ -131,6 +131,93 @@ describe('a new webhook', () => {
       expect(address).toHaveAccessibleDescription(expect.stringContaining(message) as string),
     );
     expect(address).toHaveFocus();
+  });
+});
+
+describe('the deliveries of a webhook', () => {
+  const failed: LoggedDelivery = {
+    id: 12,
+    event: 'application.awarded',
+    status: 'failed',
+    attempts: 8,
+    statusCode: 503,
+    error: 'It answered with status 503',
+    createdAt: '2026-12-29T10:00:00.000Z',
+    deliveredAt: null,
+    application: { id: 7, name: 'Reading Rooms on Wheels' },
+  };
+  const arrived: LoggedDelivery = {
+    ...failed,
+    id: 11,
+    status: 'delivered',
+    attempts: 1,
+    statusCode: 204,
+    error: null,
+    deliveredAt: '2026-12-28T10:00:02.000Z',
+    application: { id: 6, name: 'Warm Kitchens' },
+  };
+
+  async function openDeliveries(user: UserEvent) {
+    await user.click(
+      (await card(finance)).getByRole('button', { name: `All deliveries to ${finance.url}` }),
+    );
+    return within(screen.getByRole('dialog', { name: 'Deliveries' }));
+  }
+
+  it('are listed with how each went, and older ones on request', async () => {
+    const api = startWebhooksApi();
+    api.on('GET /api/webhooks/1/deliveries', (_body, query) =>
+      ok(
+        query.get('cursor') === 'older'
+          ? ({ items: [arrived], nextCursor: null } satisfies Page<LoggedDelivery>)
+          : ({ items: [failed], nextCursor: 'older' } satisfies Page<LoggedDelivery>),
+      ),
+    );
+    const { user } = renderApp('/webhooks');
+    const drawer = await openDeliveries(user);
+
+    expect(await drawer.findByRole('listitem')).toHaveTextContent(
+      /Reading Rooms on Wheels.*Failed.*It answered with status 503.*8 attempts, answered 503/,
+    );
+    await user.click(drawer.getByRole('button', { name: 'Load more' }));
+    expect(await drawer.findByRole('link', { name: 'Warm Kitchens' })).toHaveAttribute(
+      'href',
+      '/applications/6',
+    );
+    expect(drawer.getAllByRole('listitem')).toHaveLength(2);
+  });
+
+  it('can be sent again', async () => {
+    const api = startWebhooksApi();
+    let delivery = failed;
+    api.on('GET /api/webhooks/1/deliveries', () => ok({ items: [delivery], nextCursor: null }));
+    api.on('POST /api/webhooks/1/deliveries/12/resend', () => {
+      delivery = { ...failed, status: 'pending', attempts: 0, statusCode: null, error: null };
+      return ok(delivery);
+    });
+    const { user } = renderApp('/webhooks');
+    const drawer = await openDeliveries(user);
+
+    await user.click(await drawer.findByRole('button', { name: /^Send again/ }));
+
+    expect(await drawer.findByText('Waiting')).toBeInTheDocument();
+    expect(drawer.queryByRole('button', { name: /^Send again/ })).not.toBeInTheDocument();
+    expect(api.received('POST /api/webhooks/1/deliveries/12/resend')).toHaveLength(1);
+  });
+
+  it('stay as they are if the API refuses, and say why', async () => {
+    const api = startWebhooksApi();
+    api.on('GET /api/webhooks/1/deliveries', () => ok({ items: [failed], nextCursor: null }));
+    api.on('POST /api/webhooks/1/deliveries/12/resend', () =>
+      refusal(409, 'Turn this webhook on before you send again'),
+    );
+    const { user } = renderApp('/webhooks');
+    const drawer = await openDeliveries(user);
+
+    await user.click(await drawer.findByRole('button', { name: /^Send again/ }));
+
+    expect(await drawer.findByRole('alert')).toHaveTextContent('Turn this webhook on');
+    expect(drawer.getByText('Failed')).toBeInTheDocument();
   });
 });
 

@@ -1,4 +1,9 @@
-import { createRuleSchema, orderRulesSchema, updateRuleSchema } from '@heron/shared';
+import {
+  createRuleSchema,
+  orderRulesSchema,
+  previewRuleSchema,
+  updateRuleSchema,
+} from '@heron/shared';
 import { Router, type RequestHandler } from 'express';
 import { requirePermission } from '../../middleware/require-permission.js';
 import { currentSession } from '../../middleware/session.js';
@@ -18,6 +23,12 @@ export function rulesRoutes(rules: RulesService, requireSession: RequestHandler)
     const input = parseInput(createRuleSchema, req.body);
     const rule = await rules.create(currentSession(req).actor, input, req.requestId);
     res.status(201).json(rule);
+  });
+
+  // Changes nothing. It is a POST because the conditions are too much for an address.
+  router.post('/preview', async (req, res) => {
+    const input = parseInput(previewRuleSchema, req.body);
+    res.json(await rules.preview(currentSession(req).actor, input));
   });
 
   router.put('/order', async (req, res) => {

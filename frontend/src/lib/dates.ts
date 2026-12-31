@@ -15,6 +15,13 @@ const SHORT_DATE_TIME: Intl.DateTimeFormatOptions = {
   hour: '2-digit',
   minute: '2-digit',
 };
+const NUMERIC: Intl.DateTimeFormatOptions = {
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+};
 
 /** The time and date in a timezone, such as "14:32 on Wednesday 30 December 2026". */
 export function formatTimeAndDate(instant: Date, timezone: string): string {
@@ -45,6 +52,29 @@ export function formatDateTime(utcTime: string, timezone: string): string {
  */
 export function formatDay(day: string): string {
   return formatDate(day, 'UTC');
+}
+
+/** A month such as "2026-12" for a chart: "Dec" below it, and "Dec 2026" where there is room. */
+export function formatMonth(month: string): { shortLabel: string; label: string } {
+  const [, shortLabel = month, year = ''] = formatDay(`${month}-01`).split(' ');
+  return { shortLabel, label: `${shortLabel} ${year}` };
+}
+
+/**
+ * What calendars and clocks show in a timezone, in the form of the date and time fields:
+ * "2026-12-31" and "17:05". Undefined if the browser doesn't know the timezone.
+ */
+export function localDateAndTime(
+  instant: Date,
+  timezone: string,
+): { date: string; time: string } | undefined {
+  const local = localParts(instant, timezone, NUMERIC);
+  return (
+    local && {
+      date: `${local.year}-${local.month}-${local.day}`,
+      time: `${local.hour}:${local.minute}`,
+    }
+  );
 }
 
 /** The hour of the day in a timezone, from 0 to 23. */

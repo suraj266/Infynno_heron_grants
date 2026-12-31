@@ -16,7 +16,12 @@ const RIPPLES = [
   [146, 29],
 ] as const;
 
-/** A heron standing in still water early in the morning, with what the app is for in one line. */
+/**
+ * A heron standing in still water early in the morning, with what the app is for in one line.
+ *
+ * The whole bird always fits, whatever the shape of the window. The landscape is much wider than
+ * the `viewBox`, so that it still fills a wide window, and `.scene` cuts off the rest.
+ */
 export function HeronScene() {
   const id = useId();
   const [skyId, waterId, heronId] = [`${id}-sky`, `${id}-water`, `${id}-heron`];
@@ -27,7 +32,7 @@ export function HeronScene() {
       <svg
         className={styles.drawing}
         viewBox="0 0 800 900"
-        preserveAspectRatio="xMidYMax slice"
+        preserveAspectRatio="xMidYMax meet"
         aria-hidden="true"
       >
         <defs>
@@ -41,18 +46,18 @@ export function HeronScene() {
           </linearGradient>
         </defs>
 
-        <path fill={`url(#${skyId})`} d="M0 0h800v560H0Z" />
+        <path fill={`url(#${skyId})`} d="M-1600 0h4000v560h-4000Z" />
         <circle className={styles.halo} cx="600" cy="390" r="104" />
         <circle className={styles.sun} cx="600" cy="390" r="64" />
         <path
           className={styles.hillFar}
-          d="M0 470c90-46 190-58 300-22 110 34 190 20 290-14 80-26 150-18 210 6v120H0Z"
+          d="M-1600 470c140-50 300-60 460-20s360 60 560 20c150-30 490 46 580 0s190-58 300-22c110 34 190 20 290-14 80-26 150-18 210 6 60 24 190 50 320 30s260-70 420-40 300 60 460 20 260-50 400-20V560h-4000Z"
         />
         <path
           className={styles.hillNear}
-          d="M0 520c120-40 220-30 330 0 130 34 280 26 470-24v66H0Z"
+          d="M-1600 520c150-40 290-40 430-10s280 40 460 10 590 40 710 0 220-30 330 0c130 34 280 26 470-24 95-25 230-20 360 10s270 40 440 14 290-50 440-20 240 30 360 10v52h-4000Z"
         />
-        <path fill={`url(#${waterId})`} d="M0 552h800v348H0Z" />
+        <path fill={`url(#${waterId})`} d="M-1600 552h4000v348h-4000Z" />
 
         {GLINTS.map(([left, right, y]) => (
           <path key={y} className={styles.glint} d={`M${left} ${y}H${right}`} />

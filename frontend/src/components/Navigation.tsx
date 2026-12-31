@@ -13,12 +13,10 @@ export interface NavigationItem {
   path: string;
   title: string;
   icon: LucideIcon;
-  /** Left out for pages above the groups, such as Home. `Account` is at the bottom. */
+  /** Left out for pages above the groups, such as the dashboard. `Account` is at the bottom. */
   group?: (typeof LABELLED_GROUPS)[number] | 'Account';
   /** Who sees it. Left out for pages that everyone who is signed in may open. */
   permission?: Permission;
-  /** What people do there, in a few words. With it, the page is also a quick link on Home. */
-  description?: string;
 }
 
 interface NavigationProps {

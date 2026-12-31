@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { startOfDay, startOfNextDay, toInstant } from '../../src/infrastructure/local-time.js';
+import {
+  lastMonths,
+  startOfDay,
+  startOfNextDay,
+  toInstant,
+} from '../../src/infrastructure/local-time.js';
 
 describe('toInstant', () => {
   it.each([
@@ -27,4 +32,28 @@ it('leaves no gap between two days when midnight comes twice', () => {
   const firstMidnight = '2026-10-25T00:00:00.000Z';
   expect(startOfNextDay('2026-10-24', 'Atlantic/Azores').toISOString()).toBe(firstMidnight);
   expect(startOfDay('2026-10-25', 'Atlantic/Azores').toISOString()).toBe(firstMidnight);
+});
+
+it('goes back through months without a gap, also over the end of a year and changing clocks', () => {
+  const now = new Date('2027-04-15T12:00:00.000Z');
+  const months = lastMonths(5, now, 'Europe/London');
+
+  expect(months.map(({ name }) => name)).toEqual([
+    '2026-12',
+    '2027-01',
+    '2027-02',
+    '2027-03',
+    '2027-04',
+  ]);
+  expect(months.map(({ from }) => from.toISOString())).toEqual([
+    '2026-12-01T00:00:00.000Z',
+    '2027-01-01T00:00:00.000Z',
+    '2027-02-01T00:00:00.000Z',
+    '2027-03-01T00:00:00.000Z',
+    // Summer time began in March.
+    '2027-03-31T23:00:00.000Z',
+  ]);
+  expect(months.slice(0, -1).map(({ before }) => before)).toEqual(
+    months.slice(1).map(({ from }) => from),
+  );
 });

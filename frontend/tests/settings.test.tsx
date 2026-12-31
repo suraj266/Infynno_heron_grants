@@ -1,5 +1,5 @@
 import { updateSettingsSchema, type OrganisationSettings } from '@heron/shared';
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { ok, refusal, startFakeApi } from './support/fakeApi';
 import { renderApp } from './support/renderApp';
@@ -40,6 +40,21 @@ describe('organisation settings', () => {
     );
     expect(screen.getByLabelText('Default closing time')).toHaveAccessibleDescription(
       /when someone adds a round/,
+    );
+  });
+
+  it('lists each currency with its symbol and name', async () => {
+    startSettingsApi();
+    renderApp('/settings');
+
+    const currency = await screen.findByLabelText('Currency');
+    const options = within(currency).getAllByRole('option');
+    expect(options.map(({ textContent }) => textContent)).toEqual(
+      expect.arrayContaining([
+        'EUR (€) – Euro',
+        'GBP (£) – British Pound',
+        'INR (₹) – Indian Rupee',
+      ]),
     );
   });
 

@@ -9,7 +9,8 @@ import { withTransaction } from '../infrastructure/transaction.js';
 
 const MAX_ERROR_LENGTH = 1000;
 
-interface NewJob {
+/** A job to add. */
+export interface NewJob {
   queue: JobQueue;
   payload: Record<string, unknown>;
   /** The earliest moment to run it. Left out, it runs as soon as a worker is free. */
@@ -32,6 +33,96 @@ export async function enqueueJob(tx: Transaction, job: NewJob): Promise<void> {
       max_attempts: job.maxAttempts,
     })
     .execute();
+}
+
+/**
+ * Adds a job for work that was given up on before. The old job goes, so that the dead ones that are
+ * left are those that still need someone.
+ */
+export async function enqueueAgain(tx: Transaction, job: NewJob): Promise<void> {
+  await tx
+    .deleteFrom('jobs')
+    .where('queue', '=', job.queue)
+    .where('status', '=', 'dead')
+    .where('payload', '=', sql<never>`CAST(${JSON.stringify(job.payload)} AS JSON)`)
+    .execute();
+  await enqueueJob(tx, job);
+}
+
+/**
+ * Locks a job that was given up on until the transaction ends, and returns what it is about.
+ * Undefined if there is none with this id in this queue, or it runs again already.
+ */
+export async function lockDeadJob(
+  tx: Transaction,
+  queue: JobQueue,
+  jobId: number,
+): Promise<Record<string, unknown> | undefined> {
+  const row = await tx
+    .selectFrom('jobs')
+    .select('payload')
+    .where('id', '=', jobId)
+    .where('queue', '=', queue)
+    .where('status', '=', 'dead')
+    .forUpdate()
+    .executeTakeFirst();
+  return row?.payload;
+}
+
+/** Lets a job run again as if it were new. */
+export async function restartJob(tx: Transaction, jobId: number): Promise<void> {
+  await tx
+    .updateTable('jobs')
+    .set({ status: 'ready', attempts: 0, run_at: sql`CURRENT_TIMESTAMP(3)`, last_error: null })
+    .where('id', '=', jobId)
+    .execute();
+}
+
+const JOB_QUEUES = [
+  'extraction',
+  'email',
+  'webhook',
+  'export',
+  'maintenance',
+] as const satisfies readonly JobQueue[];
+
+/** Waiting, or waiting to be tried again. Being worked on. Given up on. */
+export const JOB_STATUSES = ['ready', 'running', 'dead'] as const;
+
+/** How one queue is doing. */
+export interface QueueLength {
+  queue: JobQueue;
+  counts: Record<(typeof JOB_STATUSES)[number], number>;
+  /** How long the oldest job that is due has been waiting for a worker. */
+  waitSeconds: number;
+}
+
+/** How long every queue is, also those that are empty. The index has everything this reads. */
+export async function countJobs(db: Database, signal?: AbortSignal): Promise<QueueLength[]> {
+  const rows = await db
+    .selectFrom('jobs')
+    .select(['queue', 'status'])
+    .select((eb) => eb.fn.countAll<number>().as('count'))
+    .select(
+      sql<number>`TIMESTAMPDIFF(MICROSECOND, MIN(run_at), CURRENT_TIMESTAMP(3)) / 1e6`.as('age'),
+    )
+    .groupBy(['queue', 'status'])
+    .execute({ signal });
+  return JOB_QUEUES.map((queue) => {
+    const rowOf = (status: string) =>
+      rows.find((row) => row.queue === queue && row.status === status);
+    const ready = rowOf('ready');
+    return {
+      queue,
+      counts: {
+        ready: ready?.count ?? 0,
+        running: rowOf('running')?.count ?? 0,
+        dead: rowOf('dead')?.count ?? 0,
+      },
+      // Below zero while the next job is only due later.
+      waitSeconds: Math.max(0, Number(ready?.age ?? 0)),
+    };
+  });
 }
 
 /** A job that one worker holds until its lease ends. */

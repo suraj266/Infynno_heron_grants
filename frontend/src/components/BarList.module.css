@@ -1,0 +1,46 @@
+.list {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row,
+.row:hover {
+  display: grid;
+  grid-template-columns: 8rem 1fr minmax(2.5rem, max-content);
+  align-items: center;
+  gap: var(--space-3);
+  /* Lines the text up with the title of the card, and lets the background reach further. */
+  margin-inline: calc(-1 * var(--space-2));
+  padding: var(--space-2);
+  border-radius: var(--radius-small);
+  color: inherit;
+  font-size: var(--text-small);
+  text-decoration: none;
+  transition: background-color var(--quick);
+}
+
+.row:hover {
+  background: var(--paper-soft);
+}
+
+.track {
+  height: 0.75rem;
+}
+
+/* Square where all bars start, and rounded at the end that shows the number. */
+.bar {
+  display: block;
+  height: 100%;
+  border-radius: 0 0.25rem 0.25rem 0;
+  background: var(--accent);
+  transition: width var(--slow) var(--ease-out);
+}
+
+.count {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-align: right;
+}

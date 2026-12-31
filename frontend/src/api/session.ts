@@ -13,7 +13,7 @@ import { isUnauthorised } from './errors';
  * - `none`: there was no session when the app was opened.
  * - `expired`: the API stopped accepting the session, so the person should come back to the
  *   same page after signing in.
- * - `signed_out`: they chose to leave, so whoever signs in next starts at Home.
+ * - `signed_out`: they chose to leave, so whoever signs in next starts at the dashboard.
  */
 export type Session =
   { status: 'signed_in'; user: CurrentUser } | { status: 'none' | 'expired' | 'signed_out' };

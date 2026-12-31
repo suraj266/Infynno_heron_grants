@@ -1,19 +1,22 @@
 import type {
   CreateRuleInput,
   OrderRulesInput,
+  PreviewRuleInput,
   ReviewRule,
   RuleCondition,
+  RulePreview,
   UpdateRuleInput,
 } from '@heron/shared';
 import type { Express } from 'express';
 import request from 'supertest';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { matchesRule } from '../../src/features/rules/match-rule.js';
 import type { Database } from '../../src/infrastructure/database.js';
-import { insertTestApplicant } from './support/application-factories.js';
+import { createTestApplication, insertTestApplicant } from './support/application-factories.js';
 import { createTestUser, deactivateTestUser, type TestUser } from './support/factories.js';
 import { historyOfOrganisation } from './support/history.js';
 import { openDatabase } from './support/resources.js';
-import { errorOf, fieldsOf } from './support/responses.js';
+import { errorOf, fieldsOf, refusalOf } from './support/responses.js';
 import { createTestApp, signInNewUser } from './support/test-app.js';
 
 /** The second rule of the example in docs/04-workflow-and-rules.md. */
@@ -67,6 +70,10 @@ function deleteRule(cookie: string, id: number) {
   return request(app).delete(`/api/rules/${id}`).set('Cookie', cookie);
 }
 
+function previewRule(cookie: string, input: PreviewRuleInput) {
+  return request(app).post('/api/rules/preview').set('Cookie', cookie).send(input);
+}
+
 /** Adds a rule that the test needs to exist already. */
 async function addRule(cookie: string, input: Partial<CreateRuleInput> = {}): Promise<ReviewRule> {
   const response = await postRule(cookie, input);
@@ -86,6 +93,139 @@ async function changesTo({ organisationId }: Pick<TestUser, 'organisationId'>) {
 function reviewsBy(userIds: number[], reviews = userIds.length): CreateRuleInput['outcome'] {
   return { type: 'require_reviews', reviews, group: 'users', userIds, priority: 'normal' };
 }
+
+describe('previewing a rule', () => {
+  /** An organisation with one application for each combination of what a condition looks at. */
+  async function createVariety() {
+    const admin = await signInNewUser(db, app, 'admin');
+    const { organisationId } = admin;
+    const charityId = await insertTestApplicant(db, organisationId, { type: 'charity' });
+    const schoolId = await insertTestApplicant(db, organisationId, { type: 'school' });
+    const applications = [];
+    for (const applicant of [
+      { applicantId: charityId, applicantType: 'charity' },
+      { applicantId: schoolId, applicantType: 'school' },
+    ] as const) {
+      for (const programme of ['education', 'health'] as const) {
+        for (const amountMinor of [100_000, 2_000_000, 5_000_000]) {
+          const { id } = await createTestApplication(db, organisationId, 'eligibility', {
+            applicant_id: applicant.applicantId,
+            programme,
+            amount_requested_minor: amountMinor,
+            assigned_officer_id: admin.id,
+          });
+          applications.push({ id, facts: { ...applicant, programme, amountMinor } });
+        }
+      }
+    }
+    return { admin, applications, charityId, schoolId };
+  }
+
+  it('finds exactly what the rule itself would match, for every kind of condition', async () => {
+    const { admin, applications, schoolId } = await createVariety();
+    const conditions: RuleCondition[] = [
+      { field: 'amount', operator: 'equals', value: 2_000_000 },
+      { field: 'amount', operator: 'not_equals', value: 2_000_000 },
+      { field: 'amount', operator: 'greater_than', value: 2_000_000 },
+      { field: 'amount', operator: 'less_than', value: 2_000_000 },
+      { field: 'amount', operator: 'is_one_of', value: [100_000, 5_000_000] },
+      { field: 'programme', operator: 'equals', value: 'education' },
+      { field: 'programme', operator: 'not_equals', value: 'education' },
+      { field: 'programme', operator: 'is_one_of', value: ['health', 'arts_culture'] },
+      { field: 'applicant_type', operator: 'equals', value: 'school' },
+      { field: 'applicant_type', operator: 'not_equals', value: 'school' },
+      { field: 'applicant_type', operator: 'is_one_of', value: ['charity', 'school'] },
+      { field: 'applicant', operator: 'equals', value: schoolId },
+      { field: 'applicant', operator: 'not_equals', value: schoolId },
+      { field: 'applicant', operator: 'is_one_of', value: [schoolId] },
+    ];
+    // Each on its own, and each together with the next one in both ways.
+    const rules = conditions.flatMap((condition, index): PreviewRuleInput[] => {
+      const pair = [condition, conditions[(index + 5) % conditions.length]!];
+      return [
+        { matchMode: 'all', conditions: [condition] },
+        { matchMode: 'all', conditions: pair },
+        { matchMode: 'any', conditions: pair },
+      ];
+    });
+
+    for (const rule of rules) {
+      const response = await previewRule(admin.cookie, rule);
+      const { total, examples } = response.body as RulePreview;
+      const expected = applications.filter(({ facts }) => matchesRule(rule, facts));
+      const description = JSON.stringify(rule);
+      expect(total, description).toEqual({ count: expected.length, isExact: true });
+      const newest = expected
+        .map(({ id }) => id)
+        .toReversed()
+        .slice(0, 10);
+      expect(
+        examples.map(({ id }) => id),
+        description,
+      ).toEqual(newest);
+    }
+  });
+
+  it('says which can still change, and treats a missing value as not true', async () => {
+    const admin = await signInNewUser(db, app, 'admin');
+    const { organisationId } = admin;
+    const waiting = await createTestApplication(db, organisationId, 'submitted');
+    const scored = await createTestApplication(db, organisationId, 'scored');
+    await createTestApplication(db, organisationId, 'submitted', { programme: null });
+
+    const response = await previewRule(admin.cookie, {
+      matchMode: 'all',
+      conditions: [{ field: 'programme', operator: 'not_equals', value: 'health' }],
+    });
+
+    expect(response.body).toMatchObject({
+      total: { count: 2, isExact: true },
+      undecided: { count: 1, isExact: true },
+    });
+    const { examples } = response.body as RulePreview;
+    expect(examples.map(({ id }) => id)).toEqual([scored.id, waiting.id]);
+  });
+
+  it('leaves out what this Admin may not see, and every other organisation', async () => {
+    const { admin, applications, schoolId } = await createVariety();
+    await createVariety();
+    await db
+      .insertInto('reviewer_conflicts')
+      .values({ org_id: admin.organisationId, user_id: admin.id, applicant_id: schoolId })
+      .execute();
+
+    const response = await previewRule(admin.cookie, {
+      matchMode: 'all',
+      conditions: [{ field: 'amount', operator: 'greater_than', value: 1 }],
+    });
+
+    const visible = applications.filter(({ facts }) => facts.applicantId !== schoolId);
+    expect((response.body as RulePreview).total.count).toBe(visible.length);
+  });
+
+  it('changes nothing, and refuses what a rule could not have either', async () => {
+    const { admin } = await createVariety();
+    const stranger = await createVariety();
+    const officer = await signInNewUser(db, app, 'officer', admin.organisationId);
+    const entries = await historyOfOrganisation(db, admin.organisationId);
+    const about = (applicantId: number): PreviewRuleInput => ({
+      matchMode: 'all',
+      conditions: [{ field: 'applicant', operator: 'equals', value: applicantId }],
+    });
+
+    const refused = await previewRule(admin.cookie, about(stranger.charityId));
+    expect(refused.status).toBe(422);
+    expect(fieldsOf(refused)).toEqual({
+      'conditions.0.value': 'Choose an applicant from the list',
+    });
+    expect((await previewRule(admin.cookie, { matchMode: 'all', conditions: [] })).status).toBe(
+      422,
+    );
+    expect(refusalOf(await previewRule(officer.cookie, about(1)))).toBe('403 not_allowed');
+    expect((await getRules(admin.cookie)).body).toEqual([]);
+    expect(await historyOfOrganisation(db, admin.organisationId)).toEqual(entries);
+  });
+});
 
 describe('adding a rule', () => {
   it('puts it last, and writes it to the history in words', async () => {

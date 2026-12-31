@@ -1,0 +1,21 @@
+flowchart TB
+  client["Browsers and partner systems"]
+  subgraph compose["Docker Compose"]
+    nginx["<b>nginx</b><br/>one entry point, port 8080<br/>serves the React app"]
+    api1["<b>api-1</b><br/>Express"]
+    api2["<b>api-2</b><br/>Express"]
+    worker["<b>worker</b><br/>reads PDFs, sends email and<br/>webhooks, writes CSV files"]
+    migrate["<b>migrate</b><br/>runs once, then exits"]
+    mysql[("<b>MySQL 8.4</b><br/>all lasting data<br/>and the job queue")]
+    redis[("<b>Redis</b><br/>live updates, who is viewing,<br/>rate limits")]
+    s3[("<b>LocalStack S3</b><br/>PDF and CSV files")]
+    mail["<b>Mailpit</b><br/>catches email, port 8025"]
+  end
+  hooks["Partner webhook URLs"]
+  client -->|"HTTP and WebSocket"| nginx
+  nginx --> api1 & api2
+  api1 & api2 --> mysql & redis & s3
+  migrate --> mysql
+  worker --> mysql & redis & s3
+  worker --> mail
+  worker --> hooks

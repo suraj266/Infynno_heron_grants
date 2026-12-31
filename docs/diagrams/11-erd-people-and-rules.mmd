@@ -1,0 +1,62 @@
+erDiagram
+  organisations ||--o{ users : "employs"
+  organisations ||--|{ roles : "has three"
+  roles ||--o{ users : "given to"
+  organisations ||--o{ applicants : "lists"
+  organisations ||--o{ review_rules : "sets up"
+  users ||--o{ sessions : "signs in"
+  users ||--o{ api_keys : "creates"
+  users ||--o{ reviewer_conflicts : "declares"
+  applicants ||--o{ reviewer_conflicts : "is subject of"
+  applicants ||--o{ applicant_bank_accounts : "one row per change"
+  review_rules ||--o{ review_rule_users : "names"
+  users ||--o{ review_rule_users : "named in"
+  organisations {
+    bigint id PK
+    varchar timezone
+    char currency
+    time default_closing_time
+  }
+  users {
+    bigint id PK
+    bigint org_id FK
+    varchar email UK
+    varchar password_hash
+    bigint role_id FK
+    varchar timezone
+    datetime deactivated_at
+  }
+  roles {
+    bigint id PK
+    bigint org_id FK
+    enum code "officer, reviewer, admin"
+    varchar name
+  }
+  api_keys {
+    bigint id PK
+    binary key_hash UK
+    enum access "read, read_write"
+    datetime revoked_at
+  }
+  applicants {
+    bigint id PK
+    varchar name
+    enum type
+  }
+  applicant_bank_accounts {
+    bigint id PK
+    int version "highest is current"
+    varbinary iban_encrypted
+    varchar encryption_key_id
+  }
+  review_rules {
+    bigint id PK
+    int position "Admin's order"
+    boolean enabled
+    enum match_mode "all or any"
+    json conditions
+    enum outcome
+    tinyint required_reviews
+    enum review_group
+    enum priority
+  }

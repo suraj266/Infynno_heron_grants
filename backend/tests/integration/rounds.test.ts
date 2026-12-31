@@ -257,6 +257,19 @@ describe('changing a round', () => {
     expect(reopened.body).toMatchObject({ isClosed: false, version: 3 });
   });
 
+  it('refuses to move an open round to a day that has passed', async () => {
+    const { cookie, ...user } = await signInNewUser(db, app, 'admin');
+    const { id } = await createTestRound(db, user.organisationId, { closesOn: '2027-01-31' });
+
+    const response = await patchRound(cookie, id, { version: 1, closesOn: '2027-01-14' });
+
+    expect(response.status).toBe(422);
+    expect(fieldsOf(response)).toEqual({
+      closesOn: 'Choose a closing date and time in the future',
+    });
+    expect((await getRounds(cookie)).body).toMatchObject([{ closesOn: '2027-01-31', version: 1 }]);
+  });
+
   it('refuses a budget below what has been awarded', async () => {
     const { cookie, ...user } = await signInNewUser(db, app, 'admin');
     const { id } = await createTestRound(db, user.organisationId, { budgetMinor: 3_000_000 });

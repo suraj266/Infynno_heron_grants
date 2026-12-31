@@ -1,0 +1,14 @@
+stateDiagram-v2
+  direction TB
+  state "In review" as InReview
+  [*] --> Submitted: PDF uploaded
+  Submitted --> Eligibility: Officer picks up, or Admin assigns
+  Eligibility --> InReview: sent to review, rule or default asks for N reviews
+  Eligibility --> Declined: not eligible, or a decline rule matches
+  InReview --> Scored: last required review submitted
+  Scored --> InReview: a reviewer declares a conflict
+  Scored --> Awarded: Admin awards, within the budget
+  Scored --> Declined: Admin declines, with a reason
+  Awarded --> Disbursed: Admin or API records the payment
+  Declined --> [*]
+  Disbursed --> [*]

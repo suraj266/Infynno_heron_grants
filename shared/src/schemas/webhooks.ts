@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { WEBHOOK_EVENTS, type WebhookEvent } from '../enums.js';
+import type { NamedRecord } from './common.js';
 
 /** An address that we tell about what happens to applications. */
 export interface Webhook {
@@ -24,6 +25,14 @@ export interface WebhookDelivery {
   /** Why the last try failed, in words for a person. */
   error: string | null;
   createdAt: string;
+}
+
+/** One line in the log of a webhook: `GET /api/webhooks/{id}/deliveries`, the newest first. */
+export interface LoggedDelivery extends WebhookDelivery {
+  id: number;
+  /** What the event is about, by the title of its project. */
+  application: NamedRecord;
+  deliveredAt: string | null;
 }
 
 const MAX_URL_LENGTH = 2000;

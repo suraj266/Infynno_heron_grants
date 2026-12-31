@@ -1,6 +1,7 @@
 import type {
   ApiKeyAccess,
   ApplicationField,
+  EmailType,
   ProcessingStatus,
   ReviewCriterion,
   ReviewStatus,
@@ -68,4 +69,13 @@ export const WEBHOOK_EVENT_LABELS: Readonly<Record<WebhookEvent, string>> = {
   'application.status_changed': 'Every change of state',
   'application.awarded': 'Grant awarded',
   'application.disbursed': 'Grant paid',
+};
+
+/** What an email is about, as it is called on screen. */
+export const EMAIL_LABELS: Readonly<Record<EmailType, string>> = {
+  review_needed: 'A review is needed',
+  review_moved: 'A review was moved to them',
+  reviewer_missing: 'Nobody can review',
+  application_scored: 'All reviews are in',
+  bank_account_changed: 'A bank account changed',
 };

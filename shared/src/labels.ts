@@ -1,5 +1,12 @@
 /** Names that the pages show, and that the history and emails write too. */
-import type { ApplicantType, ApplicationState, Priority, Programme, ReviewGroup } from './enums.js';
+import type {
+  ApplicantType,
+  ApplicationState,
+  Currency,
+  Priority,
+  Programme,
+  ReviewGroup,
+} from './enums.js';
 
 /** What each kind of applicant is called on screen. */
 export const APPLICANT_TYPE_LABELS: Readonly<Record<ApplicantType, string>> = {
@@ -36,6 +43,25 @@ export const PRIORITY_LABELS: Readonly<Record<Priority, string>> = {
   normal: 'Normal',
   high: 'High',
   urgent: 'Urgent',
+};
+
+/**
+ * The sign of each currency, for choosing one. Several countries have dollars, so those say which.
+ * Amounts get theirs from `formatMoney`.
+ */
+export const CURRENCY_SYMBOLS: Readonly<Record<Currency, string>> = {
+  AUD: 'A$',
+  CAD: 'CA$',
+  CHF: 'Fr.',
+  DKK: 'kr',
+  EUR: '€',
+  GBP: '£',
+  INR: '₹',
+  NOK: 'kr',
+  NZD: 'NZ$',
+  SEK: 'kr',
+  USD: 'US$',
+  ZAR: 'R',
 };
 
 /** Who a rule asks for reviews, as it is called on screen. */

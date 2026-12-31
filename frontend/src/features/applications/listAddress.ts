@@ -44,7 +44,7 @@ export const FILTERS = [
 export type ListChanges = Partial<Record<Exclude<keyof ListView, 'cursor'>, string>>;
 
 /** The address of the list with some filters and an order. */
-function listAddress(view: Partial<Record<keyof ListView, string | number>>): string {
+export function listAddress(view: Partial<Record<keyof ListView, string | number>>): string {
   return withQuery(APPLICATIONS_PATH, {
     ...view,
     // The usual order goes without saying, which keeps addresses short.

@@ -32,6 +32,7 @@ const ALLOWED: Readonly<Record<Permission, readonly Role[]>> = {
   'api_keys.manage': ['admin'],
   'webhooks.manage': ['admin'],
   'reports.view': ['admin'],
+  'failures.manage': ['admin'],
   'audit.view': ['admin'],
 };
 

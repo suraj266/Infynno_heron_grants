@@ -19,7 +19,7 @@ export function RequirePermission({ permission, children }: RequirePermissionPro
     <MessagePage
       title="You can't open this page"
       explanation="Your role doesn't include it. If you need it for your work, ask an Admin in your organisation."
-      action={<ButtonLink to="/">Go to Home</ButtonLink>}
+      action={<ButtonLink to="/">Go to Dashboard</ButtonLink>}
     />
   );
 }

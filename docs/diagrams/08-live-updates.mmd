@@ -1,0 +1,16 @@
+sequenceDiagram
+  autonumber
+  actor U1 as User A (on api-1)
+  participant A1 as api-1
+  participant R as Redis
+  participant A2 as api-2
+  actor U2 as User B (on api-2)
+  U2->>A2: WebSocket: I am viewing application 42
+  A2->>R: Mark User B as viewing 42 (expires unless refreshed)
+  U1->>A1: Save a change to application 42
+  A1->>A1: Commit to MySQL
+  A1->>R: Publish: application 42 changed
+  R-->>A2: application 42 changed
+  A2->>A2: Is User B still allowed to see 42?
+  A2-->>U2: application 42 changed
+  U2->>A2: Fetch application 42 (normal request, normal permission check)

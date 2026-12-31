@@ -2,7 +2,14 @@ import { once } from 'node:events';
 import { createServer, type IncomingHttpHeaders } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { text } from 'node:stream/consumers';
-import type { CreatedWebhook, HistoryEntry, Page, Webhook, WebhookEvent } from '@heron/shared';
+import type {
+  CreatedWebhook,
+  HistoryEntry,
+  LoggedDelivery,
+  Page,
+  Webhook,
+  WebhookEvent,
+} from '@heron/shared';
 import type { Express } from 'express';
 import request from 'supertest';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
@@ -63,6 +70,16 @@ function remove(cookie: string, id: number) {
   return request(app).delete(`/api/webhooks/${id}`).set('Cookie', cookie);
 }
 
+function log(cookie: string, id: number, query: object = {}) {
+  return request(app).get(`/api/webhooks/${id}/deliveries`).query(query).set('Cookie', cookie);
+}
+
+function resend(cookie: string, id: number, deliveryId: number) {
+  return request(app)
+    .post(`/api/webhooks/${id}/deliveries/${deliveryId}/resend`)
+    .set('Cookie', cookie);
+}
+
 /** An Admin with a webhook that asked for these events. */
 async function createScene({
   url = PARTNER_URL,
@@ -76,9 +93,12 @@ async function createScene({
 type Scene = Awaited<ReturnType<typeof createScene>>;
 
 /** Awards an application, which queues its webhooks. */
-async function award({ admin }: Pick<Scene, 'admin'>): Promise<{ id: number }> {
+async function award(
+  { admin }: Pick<Scene, 'admin'>,
+  externalReference = 'PARTNER-7',
+): Promise<{ id: number }> {
   const application = await createTestApplication(db, admin.organisationId, 'scored', {
-    external_reference: 'PARTNER-7',
+    external_reference: externalReference,
   });
   const response = await request(app)
     .post(`/api/applications/${application.id}/award`)
@@ -452,6 +472,131 @@ describe('delivering a webhook', () => {
 
     expect(receiver.received).toEqual([]);
     expect(await deliveriesTo(scene)).toMatchObject([{ status: 'failed', attempts: 0 }]);
+    expect(await queuedJobs()).toEqual([]);
+  });
+});
+
+describe('the log of a webhook', () => {
+  it('has every delivery, the newest first and a page at a time', async () => {
+    const scene = await createScene();
+    const { admin, webhook } = scene;
+    const applications = [
+      await award(scene, 'FIRST'),
+      await award(scene, 'SECOND'),
+      await award(scene, 'THIRD'),
+    ];
+
+    const first = (await log(admin.cookie, webhook.id, { limit: 2 })).body as Page<LoggedDelivery>;
+    const second = (await log(admin.cookie, webhook.id, { limit: 2, cursor: first.nextCursor }))
+      .body as Page<LoggedDelivery>;
+
+    expect(first.items).toHaveLength(2);
+    expect(second.nextCursor).toBeNull();
+    const logged = [...first.items, ...second.items];
+    expect(logged.map(({ application }) => application.id)).toEqual(
+      applications.map(({ id }) => id).toReversed(),
+    );
+    expect(logged[0]).toEqual({
+      id: expect.any(Number) as number,
+      event: 'application.status_changed',
+      status: 'pending',
+      attempts: 0,
+      statusCode: null,
+      error: null,
+      createdAt: expect.any(String) as string,
+      deliveredAt: null,
+      application: { id: applications[2]?.id, name: expect.any(String) as string },
+    });
+  });
+
+  it('is only for people who may manage webhooks, and only within their organisation', async () => {
+    const scene = await createScene();
+    await award(scene);
+    const [delivery] = await deliveriesTo(scene);
+    const officer = await signInNewUser(db, app, 'officer', scene.admin.organisationId);
+    const other = await createScene();
+
+    for (const [person, refusal] of [
+      [officer, '403 not_allowed'],
+      [other.admin, '404 not_found'],
+    ] as const) {
+      expect(refusalOf(await log(person.cookie, scene.webhook.id))).toBe(refusal);
+      expect(refusalOf(await resend(person.cookie, scene.webhook.id, delivery!.id))).toBe(refusal);
+    }
+    // Their own webhook doesn't open the way to a delivery of someone else's.
+    expect(refusalOf(await resend(other.admin.cookie, other.webhook.id, delivery!.id))).toBe(
+      '404 not_found',
+    );
+  });
+});
+
+describe('sending a delivery again', () => {
+  it('sends the same event once more after it was given up on', async () => {
+    const receiver = await startReceiver(...Array.from({ length: 8 }, () => 503));
+    const scene = await createScene({ url: receiver.url });
+    const { admin, webhook } = scene;
+    const application = await award(scene);
+    const { time, processNext } = createWorker();
+    for (let attempt = 1; await processNext(); attempt += 1) time.advance(retryDelayMs(attempt));
+    const [failed] = await deliveriesTo(scene);
+
+    const response = await resend(admin.cookie, webhook.id, failed!.id);
+
+    expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({ id: failed?.id, status: 'pending', attempts: 0 });
+    // The job that was given up on is replaced, so it no longer counts as a failure.
+    expect(await queuedJobs()).toHaveLength(1);
+    await processNext();
+    expect(await deliveriesTo(scene)).toMatchObject([
+      { id: failed?.id, status: 'delivered', attempts: 1, last_status_code: 200, last_error: null },
+    ]);
+    const [first, last] = [receiver.received[0], receiver.received.at(-1)];
+    expect(receiver.received).toHaveLength(9);
+    expect(last?.headers['heron-event-id']).toBe(first?.headers['heron-event-id']);
+    expect(last?.body).toBe(first?.body);
+    expect((await historyOfOrganisation(db, admin.organisationId)).at(-1)).toMatchObject({
+      action: 'webhook.resent',
+      actor_user_id: admin.id,
+      entity_id: webhook.id,
+      application_id: application.id,
+      changes: { event: { from: null, to: 'application.status_changed' } },
+    });
+  });
+
+  it('also sends what has arrived already, but nothing that is still waiting', async () => {
+    const receiver = await startReceiver();
+    const scene = await createScene({ url: receiver.url });
+    const { admin, webhook } = scene;
+    await award(scene);
+    const [delivery] = await deliveriesTo(scene);
+    const { processNext } = createWorker();
+
+    expect(refusalOf(await resend(admin.cookie, webhook.id, delivery!.id))).toBe(
+      '409 delivery_pending',
+    );
+    await processNext();
+    // Two people press the button at the same moment.
+    const answers = await Promise.all([
+      resend(admin.cookie, webhook.id, delivery!.id),
+      resend(admin.cookie, webhook.id, delivery!.id),
+    ]);
+    expect(answers.map(({ status }) => status).toSorted()).toEqual([200, 409]);
+
+    while (await processNext());
+    expect(receiver.received).toHaveLength(2);
+  });
+
+  it('needs a webhook that is on', async () => {
+    const scene = await createScene();
+    const { admin, webhook } = scene;
+    await award(scene);
+    await change(admin.cookie, webhook.id, { enabled: false });
+    await createWorker().processNext();
+    const [delivery] = await deliveriesTo(scene);
+
+    expect(refusalOf(await resend(admin.cookie, webhook.id, delivery!.id))).toBe('409 webhook_off');
+    await remove(admin.cookie, webhook.id);
+    expect(refusalOf(await resend(admin.cookie, webhook.id, delivery!.id))).toBe('404 not_found');
     expect(await queuedJobs()).toEqual([]);
   });
 });

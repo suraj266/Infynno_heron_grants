@@ -26,7 +26,7 @@ describe('changing the timezone', () => {
     expect(timezone.getByRole('status')).toHaveTextContent('Timezone saved.');
     expect(api.received('PATCH /api/me')).toEqual([{ timezone: 'Europe/Paris' }]);
 
-    await user.click(screen.getByRole('link', { name: 'Home' }));
+    await user.click(screen.getByRole('link', { name: 'Dashboard' }));
     expect(await screen.findByText('Europe/Paris')).toBeInTheDocument();
   });
 
@@ -107,7 +107,7 @@ describe('changing the password', () => {
       { password: { current: 'my old password', next: 'a long enough phrase' } },
     ]);
 
-    await user.click(screen.getByRole('link', { name: 'Home' }));
+    await user.click(screen.getByRole('link', { name: 'Dashboard' }));
     await screen.findByText('Your account');
     expect(queryClient.getMutationCache().getAll()).toHaveLength(0);
   });

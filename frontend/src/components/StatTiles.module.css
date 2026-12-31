@@ -1,0 +1,47 @@
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
+  gap: var(--space-4);
+  margin-top: var(--space-3);
+}
+
+.tile {
+  position: relative;
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card);
+  background: var(--paper);
+  box-shadow: var(--shadow-card);
+  transition: border-color var(--quick);
+}
+
+.tile:has(.link:hover) {
+  border-color: var(--accent);
+}
+
+.label {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  font-weight: 500;
+}
+
+/* Makes the whole tile a target, while only the label is read out as the link. */
+.link::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  content: '';
+}
+
+.value {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-display);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.note {
+  margin: var(--space-1) 0 0;
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}

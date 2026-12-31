@@ -9,6 +9,7 @@ import {
   type Priority,
   type ReviewGroup,
 } from '../enums.js';
+import type { ApplicationList, ApplicationListItem } from './applications.js';
 import {
   amountSchema,
   idSchema,
@@ -165,6 +166,26 @@ export const createRuleSchema = z.object({
   outcome: outcomeSchema,
 });
 export type CreateRuleInput = z.infer<typeof createRuleSchema>;
+
+/**
+ * Body of `POST /api/rules/preview`: the part of a rule that says when it matches. The rule doesn't
+ * have to be saved, or even have a name.
+ */
+export const previewRuleSchema = createRuleSchema.pick({ matchMode: true, conditions: true });
+export type PreviewRuleInput = z.infer<typeof previewRuleSchema>;
+
+/**
+ * Which of today's applications fit the conditions. A condition on a value that an application
+ * doesn't have yet, such as its applicant, counts as not true.
+ */
+export interface RulePreview {
+  /** All that fit, whatever their state. */
+  total: ApplicationList['total'];
+  /** Those that rules will still decide about, because nobody has sent them to review yet. */
+  undecided: ApplicationList['total'];
+  /** Some of them, the newest first. */
+  examples: ApplicationListItem[];
+}
 
 /** Body of `PATCH /api/rules/{id}`. Only what is sent is changed. */
 export const updateRuleSchema = z.object({

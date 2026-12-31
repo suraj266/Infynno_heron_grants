@@ -18,7 +18,7 @@ export function signInAddress({ pathname, search, hash }: LocalAddress): string 
 }
 
 /**
- * Where to go after signing in. Anything but a path inside this app becomes Home.
+ * Where to go after signing in. Anything but a path inside this app becomes the dashboard.
  *
  * The address is part of a link that anyone can write. Without this check, a link to our own
  * sign-in page could lead people on to a copy of it that collects passwords.

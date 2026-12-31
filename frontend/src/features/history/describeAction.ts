@@ -15,6 +15,7 @@ const SENTENCES: Readonly<Record<AuditAction, string | ((entry: HistoryEntry) =>
   'application.late_accepted': 'accepted the application although it was late',
   'application.read': 'read the PDF',
   'application.reading_failed': "couldn't read the PDF",
+  'application.reading_restarted': 'had the PDF read again',
   'application.reviewer_added': 'added someone who can review the application',
   'application.status_changed': describeMove,
   'application.updated': ({ changes }) =>
@@ -35,11 +36,14 @@ const SENTENCES: Readonly<Record<AuditAction, string | ((entry: HistoryEntry) =>
   'settings.updated': 'changed the settings',
   'user.created': 'added a user',
   'user.deactivated': 'deactivated a user',
+  'user.email_resent': 'had an email sent again',
+  'user.export_restarted': 'had an export written again',
   'user.password_changed': 'changed their password',
   'user.reactivated': 'reactivated a user',
   'user.updated': 'changed a user',
   'webhook.created': 'added a webhook',
   'webhook.deleted': 'deleted a webhook',
+  'webhook.resent': 'sent an event to a webhook again',
   'webhook.updated': 'changed a webhook',
 };
 

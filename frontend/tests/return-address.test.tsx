@@ -26,7 +26,7 @@ describe('the return address after signing in', () => {
     '',
   ])('refuses %j', (address) => expect(returnPathOf(address)).toBe('/'));
 
-  it('is Home when there is none', () => {
+  it('is the dashboard when there is none', () => {
     expect(returnPathFrom('')).toBe('/');
   });
 
@@ -37,7 +37,7 @@ describe('the return address after signing in', () => {
     );
   });
 
-  it('is left out for Home, which is where people go anyway', () => {
+  it('is left out for the dashboard, which is where people go anyway', () => {
     expect(signInAddress({ pathname: '/', search: '', hash: '' })).toBe('/sign-in');
   });
 });

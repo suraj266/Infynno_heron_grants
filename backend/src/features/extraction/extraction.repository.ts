@@ -80,6 +80,19 @@ export async function saveReadingResult(
     .execute();
 }
 
+/** Forgets why a PDF couldn't be read, because it will be tried again. */
+export async function clearReadingError(
+  tx: Transaction,
+  { organisationId, applicationId }: ApplicationKey,
+): Promise<void> {
+  await tx
+    .updateTable('application_documents')
+    .set({ processing_error: null, processed_at: null })
+    .where('org_id', '=', organisationId)
+    .where('application_id', '=', applicationId)
+    .execute();
+}
+
 /** Saves why a PDF couldn't be read, in words for people. */
 export async function saveReadingError(
   tx: Transaction,

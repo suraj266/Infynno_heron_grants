@@ -1,0 +1,22 @@
+sequenceDiagram
+  autonumber
+  actor O as Officer
+  participant A as API
+  participant S as S3 storage
+  participant D as MySQL
+  participant W as Worker
+  O->>A: Upload PDF into a round
+  A->>A: Check size and that it is really a PDF
+  A->>S: Store the file under a random name
+  rect rgb(238, 244, 255)
+    Note over A,D: One transaction
+    A->>D: Insert application, received_at from the database clock
+    A->>D: Insert document, history entry and extraction job
+  end
+  A-->>O: Created, state Submitted, processing Queued
+  W->>D: Claim the job (SKIP LOCKED)
+  W->>S: Fetch the file
+  W->>W: pdftotext with a time limit, then find the values
+  W->>D: Save values and confidence, only where nobody has typed a value
+  W-->>O: Live update: processing Done
+  Note over W,D: If it keeps failing: processing Failed, and the Officer types the values in

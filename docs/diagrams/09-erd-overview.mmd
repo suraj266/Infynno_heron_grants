@@ -1,0 +1,24 @@
+flowchart TB
+  subgraph people["Organisations and people"]
+    organisations; roles; users; sessions; api_keys
+  end
+  subgraph setup["Setup"]
+    funding_rounds; review_rules; review_rule_users
+  end
+  subgraph appl["Applicants"]
+    applicants; applicant_bank_accounts; reviewer_conflicts
+  end
+  subgraph core["Applications"]
+    applications; application_documents; application_review_users; reviews; payments
+  end
+  subgraph ops["History and background work"]
+    audit_events; webhook_endpoints; webhook_endpoint_events; webhook_deliveries; exports; jobs
+  end
+  organisations --- roles & users & funding_rounds & review_rules & applicants
+  roles --- users
+  users --- sessions & api_keys & reviewer_conflicts & reviews
+  review_rules --- review_rule_users & applications
+  applicants --- applicant_bank_accounts & reviewer_conflicts & applications
+  funding_rounds --- applications
+  applications --- application_documents & application_review_users & reviews & payments & audit_events & webhook_deliveries
+  webhook_endpoints --- webhook_endpoint_events & webhook_deliveries

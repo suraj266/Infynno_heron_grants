@@ -1,13 +1,21 @@
 import type {
   CreatedWebhook,
   CreateWebhookInput,
+  LoggedDelivery,
+  Page,
   UpdateWebhookInput,
   Webhook,
 } from '@heron/shared';
-import { mutationOptions, queryOptions, type QueryClient } from '@tanstack/react-query';
-import { request } from './client';
+import {
+  infiniteQueryOptions,
+  mutationOptions,
+  queryOptions,
+  type QueryClient,
+} from '@tanstack/react-query';
+import { request, withQuery } from './client';
 
 const WEBHOOKS_KEY = ['webhooks'];
+const DELIVERIES_KEY = ['webhook-deliveries'];
 
 /** How soon a delivery that is still on its way is looked up again. Most arrive within seconds. */
 const DELIVERY_REFRESH_MS = 5_000;
@@ -48,6 +56,36 @@ export const deleteWebhookMutation = mutationOptions({
   onSuccess: (_nothing, deletedId, _result, { client }) =>
     showWebhooks(client, (webhooks) => webhooks.filter(({ id }) => id !== deletedId)),
   onError: (_error, _id, _result, { client }) => refreshWebhooks(client),
+});
+
+/** What was sent to one webhook, the newest first, loaded page by page. */
+export function deliveriesQuery(webhookId: number) {
+  return infiniteQueryOptions({
+    queryKey: [...DELIVERIES_KEY, webhookId],
+    queryFn: ({ pageParam: cursor, signal }) =>
+      request<Page<LoggedDelivery>>(
+        'GET',
+        withQuery(`/api/webhooks/${webhookId}/deliveries`, { cursor }),
+        { signal },
+      ),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: ({ nextCursor }) => nextCursor ?? undefined,
+    refetchInterval: ({ state: { data } }) =>
+      data?.pages.some(({ items }) => items.some(({ status }) => status === 'pending'))
+        ? DELIVERY_REFRESH_MS
+        : false,
+  });
+}
+
+/** Sends something to a webhook again. */
+export const resendDeliveryMutation = mutationOptions({
+  mutationFn: ({ webhookId, deliveryId }: { webhookId: number; deliveryId: number }) =>
+    request<LoggedDelivery>('POST', `/api/webhooks/${webhookId}/deliveries/${deliveryId}/resend`),
+  // Also after a refusal. It usually means that someone else has sent it again already.
+  onSettled: (_delivery, _error, _input, _result, { client }) => {
+    refreshWebhooks(client);
+    return client.invalidateQueries({ queryKey: DELIVERIES_KEY });
+  },
 });
 
 /** Shows at once what the API has just saved, so that a switch doesn't jump back for a moment. */

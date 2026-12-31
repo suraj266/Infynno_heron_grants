@@ -1,7 +1,7 @@
 import type { OrganisationSettings, Round } from '@heron/shared';
 import { screen, waitFor, within } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { roundsQuery } from '../src/api/rounds';
 import { aList, anApplication } from './support/applications';
 import { ok, refusal, startFakeApi } from './support/fakeApi';
@@ -129,6 +129,83 @@ describe('adding a round', () => {
   });
 });
 
+describe('a closing time in the past', () => {
+  const REFUSAL = 'Choose a closing date and time in the future';
+
+  /** Just after midnight in Kolkata, when it is still the day before in London and in UTC. */
+  function startAfterMidnightInKolkata() {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-30T19:00:00Z') });
+    const timezone = 'Asia/Kolkata';
+    const api = startFakeApi({
+      ...admin,
+      organisation: { ...admin.organisation, timezone },
+    });
+    api.on('GET /api/rounds', () => ok([spring, winter]));
+    api.on('GET /api/settings', () => ok({ ...settings, timezone }));
+    api.on('POST /api/rounds', () => ok(spring));
+    api.on('PATCH /api/rounds/2', () => ok(winter));
+    return api;
+  }
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('is not offered for a new round, and refused when typed, without asking the API', async () => {
+    const api = startAfterMidnightInKolkata();
+    const { user } = renderApp('/rounds');
+    await user.click(await screen.findByRole('button', { name: 'New round' }));
+    const drawer = within(screen.getByRole('dialog', { name: 'New round' }));
+    const date = await drawer.findByLabelText('Closing date');
+    expect(date).toHaveAttribute('min', '2026-12-31');
+
+    await user.type(drawer.getByLabelText('Name'), 'Spring grants');
+    await user.type(drawer.getByLabelText('Budget'), '250000');
+    await user.type(date, '2026-12-30');
+    await user.click(drawer.getByRole('button', { name: 'Add round' }));
+
+    expect(date).toHaveAccessibleDescription(new RegExp(REFUSAL));
+    expect(date).toHaveFocus();
+    expect(api.received('POST /api/rounds')).toHaveLength(0);
+
+    // It is 00:30 there, so this very minute is too late and the next one isn't.
+    const time = drawer.getByLabelText('Closing time');
+    await retype(user, date, '2026-12-31');
+    await retype(user, time, '00:30');
+    await user.click(drawer.getByRole('button', { name: 'Add round' }));
+    expect(await drawer.findByText(REFUSAL)).toBeInTheDocument();
+    await retype(user, time, '00:31');
+    await user.click(drawer.getByRole('button', { name: 'Add round' }));
+    await waitFor(() =>
+      expect(api.received('POST /api/rounds')).toEqual([
+        expect.objectContaining({ closesOn: '2026-12-31', closesTime: '00:31' }),
+      ]),
+    );
+  });
+
+  it('can stay as it is in a closed round, but not move to another past day', async () => {
+    const api = startAfterMidnightInKolkata();
+    const { user } = renderApp('/rounds');
+    const drawer = await openRound(user, 'Winter fund');
+    const date = drawer.getByLabelText('Closing date');
+    expect(date).toHaveAttribute('min', '2026-12-31');
+
+    await retype(user, date, '2026-12-15');
+    await user.click(drawer.getByRole('button', { name: 'Save round' }));
+    expect(await drawer.findByText(REFUSAL)).toBeInTheDocument();
+    expect(api.received('PATCH /api/rounds/2')).toHaveLength(0);
+
+    await retype(user, date, winter.closesOn);
+    await retype(user, drawer.getByLabelText('Name'), 'Winter 2026');
+    await user.click(drawer.getByRole('button', { name: 'Save round' }));
+    await waitFor(() =>
+      expect(api.received('PATCH /api/rounds/2')).toEqual([
+        expect.objectContaining({ name: 'Winter 2026', closesOn: winter.closesOn }),
+      ]),
+    );
+  });
+});
+
 describe('changing a round', () => {
   it('shows a new name in the list of applications too', async () => {
     const api = startFakeApi(admin);
@@ -182,7 +259,8 @@ describe('changing a round', () => {
     const { user } = renderApp('/rounds');
     const drawer = await openRound(user, 'Spring grants');
 
-    await retype(user, drawer.getByLabelText('Closing date'), '2020-01-31');
+    // Fine by the clock of this computer, but not by the one of the API.
+    await retype(user, drawer.getByLabelText('Closing date'), '2099-01-31');
     await user.click(drawer.getByRole('button', { name: 'Save round' }));
 
     await drawer.findByText('Choose a closing date and time in the future');

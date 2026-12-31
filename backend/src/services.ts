@@ -24,7 +24,15 @@ import {
   createConflictsService,
   type ConflictsService,
 } from './features/conflicts/conflicts.service.js';
+import {
+  createDashboardService,
+  type DashboardService,
+} from './features/dashboard/dashboard.service.js';
 import { createExportsService, type ExportsService } from './features/exports/exports.service.js';
+import {
+  createFailuresService,
+  type FailuresService,
+} from './features/failures/failures.service.js';
 import {
   createSettingsService,
   type SettingsService,
@@ -64,8 +72,10 @@ export interface Services {
   applicants: ApplicantsService;
   applications: ApplicationsService;
   auth: AuthService;
+  dashboard: DashboardService;
   decisions: DecisionsService;
   exports: ExportsService;
+  failures: FailuresService;
   history: HistoryService;
   conflicts: ConflictsService;
   payments: PaymentsService;
@@ -94,13 +104,20 @@ export function createServices({
   const limiter = createRateLimiter(redis, clock);
   const encryption = createEncryption(config.encryptionKeys);
   const { apiRequestsPerMinute: requestsPerMinute } = config;
+  const webhooks = createWebhooksService({
+    db,
+    encryption,
+    allowedHosts: config.webhookAllowedHosts,
+  });
   return {
     apiKeys: createApiKeysService({ db, limiter, clock, logger, requestsPerMinute }),
     applicants: createApplicantsService({ db, encryption, logger }),
     applications: createApplicationsService({ db, storage, logger }),
     auth: createAuthService({ db, limiter, clock, sessionHours: config.sessionHours }),
+    dashboard: createDashboardService(db, clock),
     decisions: createDecisionsService(db),
     exports: createExportsService({ db, storage, clock }),
+    failures: createFailuresService({ db, webhooks, clock }),
     conflicts: createConflictsService(db),
     history: createHistoryService(db),
     payments: createPaymentsService({ db, encryption, logger }),
@@ -111,6 +128,6 @@ export function createServices({
     rules: createRulesService(db),
     settings: createSettingsService(db, clock),
     users: createUsersService(db, clock),
-    webhooks: createWebhooksService({ db, encryption, allowedHosts: config.webhookAllowedHosts }),
+    webhooks,
   };
 }

@@ -1,0 +1,14 @@
+flowchart LR
+  officer["Officer<br/>uploads, checks, sends to review"]
+  reviewer["Reviewer<br/>scores applications"]
+  admin["Admin<br/>rules, awards, payments, settings"]
+  partner["Partner system<br/>portal or finance software"]
+  heron(["<b>Heron Grants</b><br/>one deployment, many organisations"])
+  receiver["Partner webhook receiver"]
+  inbox["Staff email inboxes"]
+  officer -->|browser| heron
+  reviewer -->|browser| heron
+  admin -->|browser| heron
+  partner -->|"public API, with an API key"| heron
+  heron -->|signed webhooks| receiver
+  heron -->|SMTP| inbox

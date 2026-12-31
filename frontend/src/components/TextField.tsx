@@ -13,6 +13,7 @@ interface TextFieldProps
       | 'autoComplete'
       | 'autoFocus'
       | 'inputMode'
+      | 'min'
       | 'placeholder'
       | 'spellCheck'
     > {

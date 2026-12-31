@@ -1,0 +1,16 @@
+.hint {
+  margin-block: var(--space-4);
+  color: var(--ink-soft);
+}
+
+.subject {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.detail {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}

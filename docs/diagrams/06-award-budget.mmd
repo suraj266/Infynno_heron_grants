@@ -1,0 +1,16 @@
+sequenceDiagram
+  autonumber
+  actor A1 as Admin 1
+  actor A2 as Admin 2
+  participant P as api-1 / api-2
+  participant D as MySQL
+  Note over A1,D: Budget 100,000. Already awarded 80,000. Both award 15,000 at the same moment.
+  A1->>P: Award 15,000
+  A2->>P: Award 15,000
+  P->>D: Admin 1: add 15,000 only if the total stays within the budget
+  Note right of D: Row is locked by Admin 1
+  P->>D: Admin 2: same update, waits for the lock
+  D-->>P: Admin 1: 1 row changed, commit (total 95,000)
+  P-->>A1: Awarded
+  D-->>P: Admin 2: 0 rows changed (would be 110,000)
+  P-->>A2: Refused: only 5,000 is left in this round

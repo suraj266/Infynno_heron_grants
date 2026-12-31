@@ -61,12 +61,12 @@ describe('navigation', () => {
     startFakeApi(officer);
     const { user } = renderApp('/', basePages);
 
-    expect(await navigationLinks()).toEqual(['Home', 'Profile']);
-    expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
+    expect(await navigationLinks()).toEqual(['Dashboard', 'Profile']);
+    expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('aria-current', 'page');
 
     await user.click(screen.getByRole('link', { name: 'Profile' }));
     expect(screen.getByRole('link', { name: 'Profile' })).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-current');
+    expect(screen.getByRole('link', { name: 'Dashboard' })).not.toHaveAttribute('aria-current');
     expect(document.title).toBe('Profile - Heron Grants');
     // So that a screen reader announces the new page.
     expect(screen.getByRole('heading', { name: 'Profile', level: 1 })).toHaveFocus();
@@ -76,7 +76,7 @@ describe('navigation', () => {
     startFakeApi(admin);
     renderApp('/', [...basePages, roundsPage]);
 
-    expect(await navigationLinks()).toEqual(['Home', 'Rounds', 'Profile']);
+    expect(await navigationLinks()).toEqual(['Dashboard', 'Rounds', 'Profile']);
     expect(screen.getByRole('list', { name: 'Manage' })).toHaveTextContent('Rounds');
   });
 
@@ -84,7 +84,7 @@ describe('navigation', () => {
     startFakeApi(officer);
     renderApp('/', [...basePages, roundsPage]);
 
-    expect(await navigationLinks()).toEqual(['Home', 'Profile']);
+    expect(await navigationLinks()).toEqual(['Dashboard', 'Profile']);
     expect(screen.queryByText('Manage')).not.toBeInTheDocument();
   });
 
@@ -125,7 +125,7 @@ describe('pages that do not open', () => {
       await screen.findByRole('heading', { name: "You can't open this page" }),
     ).toBeInTheDocument();
     expect(screen.queryByText('Funding rounds')).not.toBeInTheDocument();
-    expect(await navigationLinks()).toEqual(['Home', 'Profile']);
+    expect(await navigationLinks()).toEqual(['Dashboard', 'Profile']);
   });
 
   it('says so when nothing is at the address', async () => {
@@ -154,7 +154,7 @@ describe('pages that do not open', () => {
       await screen.findByRole('heading', { name: "This page didn't open" }),
     ).toBeInTheDocument();
     expect(screen.queryByText(/secret detail/)).not.toBeInTheDocument();
-    expect(await navigationLinks()).toContain('Home');
+    expect(await navigationLinks()).toContain('Dashboard');
 
     isBroken = false;
     await user.click(screen.getByRole('button', { name: 'Try again' }));
@@ -181,7 +181,7 @@ describe('pages that do not open', () => {
     const { user } = renderApp('/notes', [...PAGES, notesPage]);
     await screen.findByText('The notes are being moved.');
 
-    await user.click(screen.getByRole('link', { name: 'Home' }));
+    await user.click(screen.getByRole('link', { name: 'Dashboard' }));
     await screen.findByText('Your account');
     api.on('GET /api/notes', () => ok({ text: 'Call the school' }));
     await user.click(screen.getByRole('link', { name: 'Notes' }));
@@ -217,7 +217,7 @@ describe('an API that fails when the app starts', () => {
     );
     renderApp('/');
 
-    expect(await navigationLinks()).toContain('Home');
+    expect(await navigationLinks()).toContain('Dashboard');
     expect(api.received('GET /api/session')).toHaveLength(3);
   });
 
@@ -232,7 +232,7 @@ describe('an API that fails when the app starts', () => {
 
     api.on('GET /api/session', () => ok(officer));
     await user.click(screen.getByRole('button', { name: 'Try again' }));
-    expect(await navigationLinks()).toContain('Home');
+    expect(await navigationLinks()).toContain('Dashboard');
   });
 });
 
@@ -265,7 +265,7 @@ describe('the end of a session', () => {
     await user.click(screen.getByRole('button', { name: 'Sign out' }));
 
     await screen.findByLabelText('Email');
-    // Not back to Notes: the next person starts at Home.
+    // Not back to Notes: the next person starts at the dashboard.
     expect(currentPath()).toBe('/sign-in');
     expect(queryClient.getQueryData(['notes'])).toBeUndefined();
     expect(JSON.stringify(queryClient.getQueriesData({}))).not.toContain('Amara');
@@ -352,7 +352,7 @@ describe('the end of a session', () => {
     await user.click(await screen.findByRole('button', { name: 'Sign out' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('You are still signed in.');
-    expect(await navigationLinks()).toContain('Home');
+    expect(await navigationLinks()).toContain('Dashboard');
   });
 });
 

@@ -36,8 +36,9 @@ interface ExtractionDependencies {
 /**
  * Reads the PDF of a new application and fills in the values that it finds.
  *
- * An application is only ever read once. If the job runs again, or people already work with the
- * application, nothing happens. So their corrections are never overwritten.
+ * An application is only read while it waits for that. If the job runs again after it was read, or
+ * people already work with the application, nothing happens. So their corrections are never
+ * overwritten.
  */
 export function createExtractionHandler({
   db,

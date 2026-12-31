@@ -1,4 +1,11 @@
-import type { CreateRuleInput, OrderRulesInput, ReviewRule, UpdateRuleInput } from '@heron/shared';
+import type {
+  CreateRuleInput,
+  OrderRulesInput,
+  PreviewRuleInput,
+  ReviewRule,
+  RulePreview,
+  UpdateRuleInput,
+} from '@heron/shared';
 import { mutationOptions, queryOptions, type QueryClient } from '@tanstack/react-query';
 import { request } from './client';
 
@@ -15,6 +22,12 @@ export const createRuleMutation = mutationOptions({
   mutationFn: (input: CreateRuleInput) =>
     request<ReviewRule>('POST', '/api/rules', { body: input }),
   onSuccess: (_rule, _input, _result, { client }) => refreshRules(client),
+});
+
+/** Finds the applications that would fit a rule. It changes nothing, so nothing is loaded again. */
+export const previewRuleMutation = mutationOptions({
+  mutationFn: (input: PreviewRuleInput) =>
+    request<RulePreview>('POST', '/api/rules/preview', { body: input }),
 });
 
 /** Changes a rule, or turns it on or off. */

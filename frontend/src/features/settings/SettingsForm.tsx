@@ -1,4 +1,9 @@
-import { CURRENCIES, updateSettingsSchema, type OrganisationSettings } from '@heron/shared';
+import {
+  CURRENCIES,
+  CURRENCY_SYMBOLS,
+  updateSettingsSchema,
+  type OrganisationSettings,
+} from '@heron/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { settingsQuery, updateSettingsMutation } from '../../api/settings';
 import { Form } from '../../components/Form';
@@ -38,7 +43,7 @@ export function SettingsForm({ settings }: { settings: OrganisationSettings }) {
       >
         {CURRENCIES.map((currency) => (
           <option key={currency} value={currency}>
-            {currency} ({CURRENCY_NAMES.of(currency)})
+            {currency} ({CURRENCY_SYMBOLS[currency]}) – {CURRENCY_NAMES.of(currency)}
           </option>
         ))}
       </SelectField>

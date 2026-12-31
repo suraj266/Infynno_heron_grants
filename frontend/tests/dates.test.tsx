@@ -5,6 +5,7 @@ import {
   formatDay,
   formatTimeAndDate,
   hourOfDay,
+  localDateAndTime,
 } from '../src/lib/dates';
 import { timezoneRegions } from '../src/lib/timezones';
 
@@ -39,6 +40,24 @@ describe('the short forms', () => {
     vi.stubEnv('TZ', 'America/Los_Angeles');
     expect(formatDay('2027-01-20')).toBe('20 Jan 2027');
     vi.unstubAllEnvs();
+  });
+});
+
+describe('localDateAndTime', () => {
+  it('has the day and time of that timezone, as date and time fields hold them', () => {
+    const instant = new Date('2027-01-04T18:30:00Z');
+    expect(localDateAndTime(instant, 'Europe/London')).toEqual({
+      date: '2027-01-04',
+      time: '18:30',
+    });
+    expect(localDateAndTime(instant, 'Asia/Kolkata')).toEqual({
+      date: '2027-01-05',
+      time: '00:00',
+    });
+  });
+
+  it('has nothing in a browser that does not know the zone', () => {
+    expect(localDateAndTime(new Date(), 'Mars/Olympus')).toBeUndefined();
   });
 });
 

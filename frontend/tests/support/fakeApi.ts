@@ -1,4 +1,10 @@
-import type { ApplicationList, CurrentUser, ErrorBody } from '@heron/shared';
+import type {
+  ApplicationList,
+  ApplicationNumbers,
+  CurrentUser,
+  ErrorBody,
+  ReviewNumbers,
+} from '@heron/shared';
 import { vi } from 'vitest';
 
 /** Answers one kind of request. Gets the parsed JSON body or the form, and what is behind the "?". */
@@ -32,6 +38,20 @@ const EMPTY_LIST: ApplicationList = {
   total: { count: 0, isExact: true },
 };
 
+const NO_APPLICATIONS: ApplicationNumbers = {
+  byState: {
+    submitted: 0,
+    eligibility: 0,
+    in_review: 0,
+    scored: 0,
+    awarded: 0,
+    declined: 0,
+    disbursed: 0,
+  },
+  byProgramme: { education: 0, health: 0, environment: 0, arts_culture: 0, community: 0, other: 0 },
+  receivedByMonth: [{ month: '2026-12', count: 0 }],
+};
+
 /**
  * Stands in for the API by replacing `fetch`, so that all of our own code runs.
  * It keeps a session the way the real one does. Tests add the other answers they need.
@@ -42,9 +62,13 @@ export function startFakeApi(signedInAs?: CurrentUser) {
 
   const handlers = new Map<string, Handler>([
     ['GET /api/session', () => (sessionUser ? ok(sessionUser) : notSignedIn())],
-    // Home, where many tests start, asks for the latest applications and those to review.
+    // The dashboard, where many tests start, asks for all of these.
     ['GET /api/applications', () => ok(EMPTY_LIST)],
     ['GET /api/applications/to-review', () => ok(EMPTY_LIST)],
+    ['GET /api/dashboard/applications', () => ok(NO_APPLICATIONS)],
+    ['GET /api/dashboard/reviews', () => ok({ pending: 0, submitted: 0 } satisfies ReviewNumbers)],
+    ['GET /api/reports/decision-time', () => ok({ decided: 0, averageDays: null })],
+    ['GET /api/rounds', () => ok([])],
     // The application list, which is behind every open application, asks for its filters.
     ['GET /api/applications/filter-options', () => ok({ rounds: [], reviewers: [] })],
     [

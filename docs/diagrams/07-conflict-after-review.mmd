@@ -1,0 +1,18 @@
+sequenceDiagram
+  autonumber
+  actor R as Reviewer
+  participant A as API
+  participant D as MySQL
+  participant W as Worker
+  R->>A: Declare a conflict with an applicant
+  rect rgb(238, 244, 255)
+    Note over A,D: One transaction
+    A->>D: Lock the reviewer, save the conflict
+    loop Each In review or Scored application they reviewed
+      A->>D: Lock the application, mark their review void
+      A->>D: Open one place. If it was Scored: back to In review, clear the score
+      A->>D: History entry, email and webhook jobs
+    end
+  end
+  A-->>R: Saved. These applications are now hidden from you
+  W-->>W: Email the group: a replacement review is needed

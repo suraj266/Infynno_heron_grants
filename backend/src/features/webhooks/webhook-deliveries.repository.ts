@@ -1,5 +1,8 @@
-import type { WebhookDelivery, WebhookEvent } from '@heron/shared';
+import type { LoggedDelivery, WebhookDelivery, WebhookEvent } from '@heron/shared';
+import type { InferResult } from 'kysely';
 import { insertedId, type Database, type Transaction } from '../../infrastructure/database.js';
+import { isVisibleTo } from '../applications/application-access.js';
+import type { Actor } from '../auth/permissions.js';
 import type { WebhookPayload } from './webhook-payload.js';
 
 /** Which delivery a job is about. */
@@ -104,6 +107,109 @@ export async function findDelivery(db: Database, { organisationId, deliveryId }:
     .where('delivery.org_id', '=', organisationId)
     .where('delivery.id', '=', deliveryId)
     .executeTakeFirst();
+}
+
+/** Which part of the log of a webhook to read. */
+interface LogRange {
+  /** Continue after the delivery with this id, so with older ones. */
+  afterId?: number;
+  limit: number;
+}
+
+/** What was sent to one webhook about applications that this actor may see, the newest first. */
+export async function listDeliveries(
+  db: Database,
+  actor: Actor,
+  webhookId: number,
+  { afterId, limit }: LogRange,
+): Promise<LoggedDelivery[]> {
+  let query = selectLog(db, actor, webhookId);
+  if (afterId !== undefined) query = query.where('delivery.id', '<', afterId);
+  const rows = await query.orderBy('delivery.id', 'desc').limit(limit).execute();
+  return rows.map(toLoggedDelivery);
+}
+
+/** Locks one of them until the transaction ends. Undefined if it isn't among them. */
+export async function lockDelivery(
+  tx: Transaction,
+  actor: Actor,
+  { webhookId, deliveryId }: { webhookId: number; deliveryId: number },
+): Promise<LoggedDelivery | undefined> {
+  const row = await selectLog(tx, actor, webhookId)
+    .where('delivery.id', '=', deliveryId)
+    .forUpdate('delivery')
+    .executeTakeFirst();
+  return row && toLoggedDelivery(row);
+}
+
+function selectLog(db: Database, actor: Actor, webhookId: number) {
+  return db
+    .selectFrom('webhook_deliveries as delivery')
+    .innerJoin('applications', (join) =>
+      join
+        .onRef('applications.org_id', '=', 'delivery.org_id')
+        .onRef('applications.id', '=', 'delivery.application_id'),
+    )
+    .innerJoin('application_documents as document', (join) =>
+      join
+        .onRef('document.org_id', '=', 'delivery.org_id')
+        .onRef('document.application_id', '=', 'delivery.application_id'),
+    )
+    .select([
+      'delivery.id',
+      'delivery.event_type',
+      'delivery.status',
+      'delivery.attempts',
+      'delivery.last_status_code',
+      'delivery.last_error',
+      'delivery.created_at',
+      'delivery.delivered_at',
+      'delivery.application_id',
+    ])
+    .select(({ fn }) =>
+      fn
+        .coalesce('applications.project_title', 'document.original_filename')
+        .as('application_name'),
+    )
+    .where('delivery.org_id', '=', actor.organisationId)
+    .where('delivery.endpoint_id', '=', webhookId)
+    .where(isVisibleTo(actor));
+}
+
+function toLoggedDelivery(row: InferResult<ReturnType<typeof selectLog>>[number]): LoggedDelivery {
+  return {
+    id: row.id,
+    event: row.event_type,
+    status: row.status,
+    attempts: row.attempts,
+    statusCode: row.last_status_code,
+    error: row.last_error,
+    createdAt: row.created_at.toISOString(),
+    deliveredAt: row.delivered_at?.toISOString() ?? null,
+    application: { id: row.application_id, name: row.application_name },
+  };
+}
+
+/**
+ * Lets a delivery that has ended wait to be sent again. It stays the same delivery with the same
+ * event id, so a receiver that has had it already can tell.
+ */
+export async function restartDelivery(
+  tx: Transaction,
+  { organisationId, deliveryId }: DeliveryKey,
+): Promise<void> {
+  await tx
+    .updateTable('webhook_deliveries')
+    .set({
+      status: 'pending',
+      attempts: 0,
+      last_status_code: null,
+      last_error: null,
+      delivered_at: null,
+    })
+    .where('org_id', '=', organisationId)
+    .where('id', '=', deliveryId)
+    .execute();
 }
 
 interface DeliveryUpdate {

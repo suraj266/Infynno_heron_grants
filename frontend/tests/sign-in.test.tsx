@@ -5,7 +5,7 @@ import { renderApp, signIn } from './support/renderApp';
 import { officer } from './support/users';
 
 describe('signing in', () => {
-  it('opens Home and shows who is signed in', async () => {
+  it('opens the dashboard and shows who is signed in', async () => {
     const api = startFakeApi();
     api.acceptSignInAs(officer);
     const { user, currentPath } = renderApp('/');
@@ -14,7 +14,7 @@ describe('signing in', () => {
 
     expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Amara Okafor');
     expect(currentPath()).toBe('/');
-    expect(document.title).toBe('Home - Heron Grants');
+    expect(document.title).toBe('Dashboard - Heron Grants');
     expect(api.received('POST /api/session')).toEqual([
       { email: 'amara@riverside.example', password: 'correct horse battery' },
     ]);

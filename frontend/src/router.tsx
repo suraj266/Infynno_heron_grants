@@ -6,11 +6,12 @@ import {
   ClipboardPen,
   Files,
   History,
-  House,
   KeyRound,
+  LayoutDashboard,
   ListOrdered,
   Scale,
   Settings,
+  TriangleAlert,
   Users,
   Webhook,
 } from 'lucide-react';
@@ -33,9 +34,10 @@ import { RequireSession } from './features/auth/RequireSession';
 import { SIGN_IN_PATH } from './features/auth/returnAddress';
 import { SignInPage } from './features/auth/SignInPage';
 import { ConflictsPage } from './features/conflicts/ConflictsPage';
+import { DashboardPage } from './features/dashboard/DashboardPage';
 import { ExportsDrawer } from './features/exports/ExportsDrawer';
+import { FailuresPage } from './features/failures/FailuresPage';
 import { HistoryPage } from './features/history/HistoryPage';
-import { HomePage } from './features/home/HomePage';
 import { ProfilePage } from './features/profile/ProfilePage';
 import { REPORTS_PATH } from './features/reports/reportAddress';
 import { ReportsPage } from './features/reports/ReportsPage';
@@ -59,14 +61,13 @@ export interface Page extends NavigationItem {
 
 /** Every page in the navigation, in order. One line here adds the route and the link to it. */
 export const PAGES: readonly Page[] = [
-  { path: '/', title: 'Home', icon: House, Component: HomePage },
+  { path: '/', title: 'Dashboard', icon: LayoutDashboard, Component: DashboardPage },
   {
     path: '/applications',
     title: 'Applications',
     icon: Files,
     group: 'Work',
     permission: 'applications.view_all',
-    description: 'Find an application, check its values and pick it up',
     Component: ApplicationsPage,
     drawers: [
       { path: 'upload', permission: 'applications.upload', Component: UploadDrawer },
@@ -80,7 +81,6 @@ export const PAGES: readonly Page[] = [
     icon: ClipboardPen,
     group: 'Work',
     permission: 'reviews.take',
-    description: 'Take a review place and give your scores',
     Component: ReviewsPage,
     drawers: [{ path: ':applicationId', Component: ApplicationDrawer }],
   },
@@ -90,7 +90,6 @@ export const PAGES: readonly Page[] = [
     icon: Building2,
     group: 'Work',
     permission: 'applicants.manage',
-    description: 'Add an applicant or enter their bank account',
     Component: ApplicantsPage,
   },
   {
@@ -99,7 +98,6 @@ export const PAGES: readonly Page[] = [
     icon: Scale,
     group: 'Work',
     permission: 'reviews.take',
-    description: 'Say which applicants you are too close to',
     Component: ConflictsPage,
   },
   {
@@ -108,7 +106,6 @@ export const PAGES: readonly Page[] = [
     icon: ChartColumn,
     group: 'Manage',
     permission: 'reports.view',
-    description: 'Compare scores, budgets and how long decisions take',
     Component: ReportsPage,
     drawers: [{ path: ':applicationId', Component: ApplicationDrawer }],
   },
@@ -118,7 +115,6 @@ export const PAGES: readonly Page[] = [
     icon: CalendarRange,
     group: 'Manage',
     permission: 'applications.view_all',
-    description: 'See closing times and what is left of each budget',
     Component: RoundsPage,
   },
   {
@@ -127,7 +123,6 @@ export const PAGES: readonly Page[] = [
     icon: ListOrdered,
     group: 'Manage',
     permission: 'rules.manage',
-    description: 'Decide who reviews which applications',
     Component: RulesPage,
   },
   {
@@ -136,7 +131,6 @@ export const PAGES: readonly Page[] = [
     icon: Users,
     group: 'Manage',
     permission: 'users.manage',
-    description: 'Add people and decide what they can do',
     Component: UsersPage,
   },
   {
@@ -145,7 +139,6 @@ export const PAGES: readonly Page[] = [
     icon: KeyRound,
     group: 'Manage',
     permission: 'api_keys.manage',
-    description: 'Give partner systems access, and take it away',
     Component: ApiKeysPage,
   },
   {
@@ -154,8 +147,15 @@ export const PAGES: readonly Page[] = [
     icon: Webhook,
     group: 'Manage',
     permission: 'webhooks.manage',
-    description: 'Tell your own systems what happens to applications',
     Component: WebhooksPage,
+  },
+  {
+    path: '/failures',
+    title: 'Failures',
+    icon: TriangleAlert,
+    group: 'Manage',
+    permission: 'failures.manage',
+    Component: FailuresPage,
   },
   {
     path: '/settings',
@@ -163,7 +163,6 @@ export const PAGES: readonly Page[] = [
     icon: Settings,
     group: 'Manage',
     permission: 'settings.manage',
-    description: 'Choose the timezone, currency and closing time',
     Component: SettingsPage,
   },
   {
@@ -172,7 +171,6 @@ export const PAGES: readonly Page[] = [
     icon: History,
     group: 'Manage',
     permission: 'audit.view',
-    description: 'Look up who changed what, and when',
     Component: HistoryPage,
   },
   {
@@ -180,7 +178,6 @@ export const PAGES: readonly Page[] = [
     title: 'Profile',
     icon: CircleUserRound,
     group: 'Account',
-    description: 'Change your timezone or password',
     Component: ProfilePage,
   },
 ];
@@ -210,7 +207,7 @@ export function createRoutes(pages: readonly Page[] = PAGES): RouteObject[] {
                 <MessagePage
                   title="Page not found"
                   explanation="Nothing is at this address. It may have been typed or copied incompletely."
-                  action={<ButtonLink to="/">Go to Home</ButtonLink>}
+                  action={<ButtonLink to="/">Go to Dashboard</ButtonLink>}
                 />
               ),
             },

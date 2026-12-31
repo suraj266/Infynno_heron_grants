@@ -5,12 +5,14 @@ import {
   describeOutcome,
   type CreateRuleInput,
   type OrderRulesInput,
+  type PreviewRuleInput,
   type ReviewRule,
   type RuleOutcome,
+  type RulePreview,
   type UpdateRuleInput,
 } from '@heron/shared';
 import { invalidFields, recordNotFound, staleVersion } from '../../errors.js';
-import type { Database, Transaction } from '../../infrastructure/database.js';
+import type { Database } from '../../infrastructure/database.js';
 import { readDatabaseTime } from '../../infrastructure/database-time.js';
 import { withTransaction } from '../../infrastructure/transaction.js';
 import { findApplicantNames } from '../applicants/applicants.repository.js';
@@ -18,6 +20,7 @@ import { changesBetween, recordAudit, type AuditChanges } from '../audit/record-
 import type { Actor } from '../auth/permissions.js';
 import { lockOrganisation } from '../organisations/organisations.repository.js';
 import { findUsers } from '../users/users.repository.js';
+import { previewRule } from './preview-rule.js';
 import { applicantIdsIn, namedUserIdsIn } from './rule-parts.js';
 import {
   findRule,
@@ -38,6 +41,8 @@ export interface RulesService {
   list(actor: Actor): Promise<ReviewRule[]>;
   /** Adds a rule, which is checked last. */
   create(actor: Actor, input: CreateRuleInput, requestId: string): Promise<ReviewRule>;
+  /** Which applications would fit these conditions, among those that this person may see. */
+  preview(actor: Actor, input: PreviewRuleInput): Promise<RulePreview>;
   /** Changes the given values. An outcome or a list of conditions is replaced as a whole. */
   update(
     actor: Actor,
@@ -81,6 +86,11 @@ export function createRulesService(db: Database): RulesService {
         });
         return rule;
       });
+    },
+
+    async preview(actor, input) {
+      await requireUsable(db, actor.organisationId, input);
+      return previewRule(db, actor, input);
     },
 
     update(actor, ruleId, { version, ...values }, requestId) {
@@ -159,13 +169,13 @@ export function createRulesService(db: Database): RulesService {
  * named can give reviews. The schema has already asked for as many people as reviews.
  */
 async function requireUsable(
-  tx: Transaction,
+  db: Database,
   organisationId: number,
   { conditions = [], outcome }: Partial<CreateRuleInput>,
 ): Promise<void> {
   const fields: Record<string, string> = {};
 
-  const applicants = await findApplicantNames(tx, organisationId, applicantIdsIn(conditions));
+  const applicants = await findApplicantNames(db, organisationId, applicantIdsIn(conditions));
   conditions.forEach((condition, index) => {
     if (applicantIdsIn([condition]).some((id) => !applicants.has(id))) {
       fields[`conditions.${index}.value`] = 'Choose an applicant from the list';
@@ -173,7 +183,7 @@ async function requireUsable(
   });
 
   const userIds = outcome ? namedUserIdsIn(outcome) : [];
-  const reviewers = (await findUsers(tx, organisationId, userIds)).filter(canGiveReviews);
+  const reviewers = (await findUsers(db, organisationId, userIds)).filter(canGiveReviews);
   if (reviewers.length < userIds.length) {
     fields['outcome.userIds'] = 'Choose only active users who may give reviews';
   }

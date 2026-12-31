@@ -1,7 +1,8 @@
-import type { Applicant, ReviewRule, RuleOutcome, User } from '@heron/shared';
+import type { Applicant, ReviewRule, RuleOutcome, RulePreview, User } from '@heron/shared';
 import { screen, waitFor, within } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
+import { anApplication } from './support/applications';
 import { ok, refusal, startFakeApi } from './support/fakeApi';
 import { renderApp } from './support/renderApp';
 import { admin, officer } from './support/users';
@@ -261,6 +262,58 @@ describe('deleting a rule', () => {
     expect(await screen.findByText('Large grants deleted.')).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Large grants' })).not.toBeInTheDocument();
     expect(screen.getByRole('list', { name: /^Rules in the order/ })).toHaveFocus();
+  });
+});
+
+describe('previewing a rule', () => {
+  const preview: RulePreview = {
+    total: { count: 10_000, isExact: false },
+    undecided: { count: 1, isExact: true },
+    examples: [anApplication({ id: 31, projectTitle: 'Reading buddies' })],
+  };
+
+  it('shows what the conditions find, until they change', async () => {
+    const api = startRulesApi();
+    api.on('POST /api/rules/preview', () => ok(preview));
+    const { user } = renderApp('/rules');
+    const drawer = await openRule(user, 'Large grants');
+    const button = drawer.getByRole('button', { name: 'Preview matches' });
+
+    await user.click(button);
+
+    expect(await drawer.findByText(/fit these conditions/)).toHaveTextContent(
+      "10,000+ applications fit these conditions. 1 of them hasn't been sent to review yet.",
+    );
+    expect(drawer.getByRole('link', { name: /^Reading buddies/ })).toHaveAttribute(
+      'href',
+      '/applications/31',
+    );
+    // The name and the outcome don't matter, so they aren't sent.
+    expect(api.received('POST /api/rules/preview')).toEqual([
+      { matchMode: large.matchMode, conditions: large.conditions },
+    ]);
+
+    await user.type(condition(drawer, 1).getByLabelText('Amount'), '1');
+    expect(drawer.queryByText(/fit these conditions/)).not.toBeInTheDocument();
+    expect(api.received('PATCH /api/rules/1')).toEqual([]);
+  });
+
+  it('asks for complete conditions first', async () => {
+    const api = startRulesApi([]);
+    const { user } = renderApp('/rules');
+    const drawer = await openNewRule(user);
+
+    await user.click(drawer.getByRole('button', { name: 'Preview matches' }));
+    expect(drawer.getByRole('alert')).toHaveTextContent('Complete every condition first.');
+    expect(api.received('POST /api/rules/preview')).toEqual([]);
+
+    api.on('POST /api/rules/preview', () =>
+      ok({ ...preview, total: { count: 0, isExact: true }, examples: [] } satisfies RulePreview),
+    );
+    await user.type(condition(drawer, 1).getByLabelText('Amount'), '5,000');
+    expect(drawer.queryByRole('alert')).not.toBeInTheDocument();
+    await user.click(drawer.getByRole('button', { name: 'Preview matches' }));
+    expect(await drawer.findByText(/No application fits/)).toBeInTheDocument();
   });
 });
 

@@ -9,6 +9,18 @@ export async function listWebhooks(db: Database, organisationId: number): Promis
   return rows.map(toWebhook);
 }
 
+/** One webhook. Undefined if it is deleted, doesn't exist or belongs to another organisation. */
+export async function findWebhook(
+  db: Database,
+  organisationId: number,
+  webhookId: number,
+): Promise<Webhook | undefined> {
+  const row = await selectWebhooks(db, organisationId)
+    .where('endpoint.id', '=', webhookId)
+    .executeTakeFirst();
+  return row && toWebhook(row);
+}
+
 /** One webhook that is known to exist, such as one that this transaction has just changed. */
 export async function getWebhook(
   db: Database,

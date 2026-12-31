@@ -22,6 +22,7 @@ import type { FieldBinding } from '../../components/useForm';
 import { ConditionFields } from './ConditionFields';
 import { PeopleField } from './PeopleField';
 import styles from './RuleFields.module.css';
+import { RulePreviewSection } from './RulePreviewSection';
 import {
   conditionsIn,
   matchModeIn,
@@ -54,6 +55,7 @@ export function RuleFields({ form, rule }: RuleFieldsProps) {
     <>
       <TextField label="Name" autoComplete="off" {...field('name')} />
       <Conditions form={form} knownApplicants={rule?.applicants ?? []} />
+      <RulePreviewSection values={values} />
       <Outcome
         isDecline={values['outcome.type'] === 'decline'}
         hasNamedPeople={values['outcome.group'] === 'users'}

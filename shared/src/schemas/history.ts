@@ -13,6 +13,7 @@ export const AUDIT_ACTIONS = [
   'application.late_accepted',
   'application.read',
   'application.reading_failed',
+  'application.reading_restarted',
   'application.reviewer_added',
   'application.status_changed',
   'application.updated',
@@ -32,11 +33,14 @@ export const AUDIT_ACTIONS = [
   'settings.updated',
   'user.created',
   'user.deactivated',
+  'user.email_resent',
+  'user.export_restarted',
   'user.password_changed',
   'user.reactivated',
   'user.updated',
   'webhook.created',
   'webhook.deleted',
+  'webhook.resent',
   'webhook.updated',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

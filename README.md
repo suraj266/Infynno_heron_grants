@@ -2,7 +2,7 @@
 
 A web app for foundations to run their funding rounds: upload grant applications as PDFs, read them automatically, review and score them by configurable rules, and award and pay grants within a budget.
 
-**Contents:** [Start](#start) · [Demo logins](#demo-logins) · [What to try](#what-to-try) · [200,000 applications](#200000-applications) · [Public API](#public-api) · [Webhooks](#webhooks) · [Emails](#emails) · [Tests](#tests) · [Notes](#notes) · [How it is built](#how-it-is-built)
+**Contents:** [Start](#start) · [Demo logins](#demo-logins) · [What to try](#what-to-try) · [Features](#features) · [200,000 applications](#200000-applications) · [Public API](#public-api) · [Webhooks](#webhooks) · [Emails](#emails) · [When something fails](#when-something-fails) · [Metrics](#metrics) · [Tests](#tests) · [Notes](#notes) · [How it is built](#how-it-is-built)
 
 ## Start
 
@@ -43,15 +43,59 @@ Everyone's password is `heron-demo-2026`.
 
 ## What to try
 
+The [user manual](docs/10-user-manual.md) shows every step with pictures.
+
 The demo has applications in every state, of the last two months. In Riverbank Foundation:
 
 | Sign in as | Then |
 |---|---|
 | `officer1` | **Applications:** upload one of your own PDFs. Or open the newest application, a scan that couldn't be read, and "Winter lunch club", which came in after its round had closed |
 | `reviewer1` | **Reviews:** submit the scores for "A helpline for carers at night". It is the last review, so the application becomes Scored |
-| `admin1` | Award "Solar roof for the workshop": it asks for £12,000, and the Green Places Fund has £4,500 left. Then look at **Review rules**, **Reports**, and the history of any application |
+| `admin1` | Award "Solar roof for the workshop": it asks for £12,000, and the Green Places Fund has £4,500 left. Then look at **Reports**, the history of any application, **Failures** with the scan from above, and **Review rules**: open a rule and choose "Preview matches" |
 
 Open the same application in two browsers to see who else is looking at it, and their changes as they happen.
+
+## Features
+
+All 19 features that the brief asks for are built, and four of its five optional ones. What we left out, and why, is under [Notes](#what-we-left-out).
+
+### Asked for in the brief
+
+The numbers are those of the brief.
+
+| # | Feature | Status | What the app does |
+|---|---|---|---|
+| 1 | Sign-in | Built | Email and password. Everyone sees times in the timezone that they choose themselves |
+| 2 | Applicants | Built | A list with name, type and IBAN. A saved IBAN is never shown again, except to an Admin who is paying |
+| 3 | Funding rounds | Built | Name, budget, closing date and time. A closing time in the past is refused |
+| 4 | Applications | Built | PDF upload up to 10 MB into a round, kept in S3 storage, with the time it was received |
+| 5 | Reading applications | Built | Finds the seven values and suggests a programme, each with a confidence. An Officer corrects them and links the applicant. See [which PDFs can be read](#which-pdfs-can-be-read) |
+| 6 | Workflow | Built | All seven states. Nobody can review what they sent to review, and an Admin can move a pending review to someone else |
+| 7 | Review rules | Built | Conditions with AND or OR, both outcomes, and the order. Rules can be added, edited, moved, turned off and deleted. Each application shows which one decided |
+| 8 | Reviews and scoring | Built | Review places, three weighted scores, and a final score that is rounded only once. Other reviews stay hidden until you have submitted yours |
+| 9 | Conflicts of interest | Built | The applicant's applications are hidden. A review that was already given stops counting, and someone else has to review |
+| 10 | Budgets | Built | An award over the budget is refused, also when two Admins award at the same moment |
+| 11 | Closing times | Built | By the organisation's timezone. A late application needs an Admin to accept it, with a reason |
+| 12 | Application list | Built | Five filters, sorting and pages, and a detail view with values, document, reviews and history |
+| 13 | Live updates | Built | Changes appear without reloading, and you see who else is viewing. Someone else's changes are never overwritten |
+| 14 | Public API | Built | Read-only and read-write keys, listing with cursors, upload, payment, a request limit, and an OpenAPI description |
+| 15 | Webhooks | Built | The three events, signed, and tried again when the receiver doesn't answer |
+| 16 | Email notifications | Built | A review is needed, an application is scored, or a bank account has changed. See [Emails](#emails) |
+| 17 | Reports | Built | Ranking, budget use, days to a decision and pending reviews, by date range. A filtered list is exported to CSV in the background |
+| 18 | Audit history | Built | Who changed what and when, or which API key |
+| 19 | Organisation settings | Built | Timezone, currency and default closing time |
+
+The technical requirements are met too: two copies of the API behind nginx, a background worker, health checks, the demo data and the 200,000 applications. The [requirements checklist](docs/09-requirements-checklist.md) names the tests behind every line.
+
+### Optional in the brief
+
+| Feature | Status | What the app does |
+|---|---|---|
+| Preview of a draft rule | Built | Shows how many existing applications match the conditions, before the rule is saved |
+| Webhook delivery log | Built | Every delivery with its answer, and a button to send it again |
+| Processing failures | Built | A page with the PDFs, emails, webhooks and exports that failed, and a button to run each again |
+| Metrics endpoint | Built | Numbers for Prometheus, see [Metrics](#metrics) |
+| Comments with @mentions | **Not built** | |
 
 ## 200,000 applications
 
@@ -62,6 +106,21 @@ docker compose run --rm tools load-large
 This adds 200,000 applications to Riverbank Foundation, in ten rounds of the last two years, and shows its progress. It takes 2 to 3 minutes on a laptop. If it is interrupted, run it again: it goes on where it stopped.
 
 They have reviews, scores, payments and a history. Only five PDF files are shared by all of them, so their values differ from what is in the PDF.
+
+Then open http://localhost:8080, sign in as `admin1@riverbank.example` with the password `heron-demo-2026`, and look at these pages:
+
+| Page | Try this | What you see |
+|---|---|---|
+| **Dashboard** | Open it | More than 200,000 applications received. Choose a bar to open its list |
+| **Applications** | Filter by state, programme or round, sort by amount or score, and choose **Next** | Every page opens at once. Above 10,000 matches, it says "10,000+ applications" |
+| **Applicants** | Search for "Whitby" | The matches among more than 5,000 applicants |
+| **Reports** | Rank "Small Grants, round 5", then open **Budget use** | About 16,000 applications with a score in that one round |
+| **Review rules** | Open a rule and choose **Preview matches** | How many of all applications fit its conditions |
+| **Applications** | Choose a filter, then **Export CSV** | The file is made in the background, so you can go on working |
+
+On our laptop, the API answered each list in less than 0.03 seconds, and the dashboard and these reports in less than 0.2 seconds.
+
+Northlight Trust stays small. To go back to the small demo in Riverbank Foundation too, [delete the data](#stop) and start again from the second command under [Start](#start).
 
 ## Public API
 
@@ -94,6 +153,7 @@ A small receiver is included. It prints what it gets, and checks the signature:
    ```
 
 3. Pick up a submitted application. The receiver prints `application.status_changed` and `Signature: correct`.
+4. Choose "All deliveries" at the webhook. The log shows each delivery with its answer, and can send one again.
 
 To receive them in a program of your own on this computer, use `http://host.docker.internal:<port>/`. Other private addresses are refused.
 
@@ -108,6 +168,18 @@ All emails go to a local mailbox at http://localhost:8025. Nothing leaves the co
 | An applicant's bank account changes | All Admins |
 | An Admin moves a review to someone else | That person |
 | An application needs a review that nobody can give | All Admins |
+
+## When something fails
+
+Reading a PDF, sending an email or a webhook, and writing an export are tried several times. What still doesn't work is listed on the page **Failures**, where an Admin sees the reason and can run it again. Each organisation only sees its own.
+
+## Metrics
+
+Each copy of the API has numbers for Prometheus at `/metrics`: requests by address and status, how long they took, and how many background jobs wait, run or were given up on. nginx doesn't pass this address on, so it can only be read from inside:
+
+```bash
+docker compose exec web wget -qO- http://api-1:3000/metrics
+```
 
 ## Tests
 
@@ -137,17 +209,26 @@ docker compose down -v    # also deletes it
 
 ## Notes
 
-### What came first, and what was left out
+### What came first
 
-Everything that the brief makes mandatory is there. The [requirements checklist](docs/09-requirements-checklist.md) names the proof for each line.
+First everything that the brief makes mandatory, and only then the optional [features](#features).
 
 We spent most of the time on what is hard to repair later: organisations that can't see each other, awards that can't go over a budget even when two Admins act at once, scores that are rounded exactly, bank accounts that are never shown or logged, and changes by two people that don't overwrite each other. Each has tests that run against a real MySQL, with two copies of the API where it matters.
 
-Not built, on purpose:
+### What we left out
 
-- **The optional features** of the brief: a preview of what a draft rule matches, a delivery log for webhooks, a page for processing failures, metrics, and comments. A webhook shows how its last delivery went. Older ones, and emails that couldn't be sent, are only in the database and the logs.
+From the brief, only one thing, and it is optional:
+
+- **Comments with @mentions.** We preferred to finish and test the other four optional features over starting a fifth close to the deadline.
+
+The brief doesn't ask for these, but you may look for them:
+
 - **Roles that an Admin can create.** The app has exactly the three roles of the brief. The code asks for permissions and never for a role, and roles have a table of their own, so [custom roles can be added](docs/decisions/018-roles-and-permissions.md) without touching the features.
 - **Inviting users by email and resetting a password.** An Admin sets the first password.
+- **Scanned PDFs.** The brief puts them out of scope. They can be uploaded, and an Officer types the values in.
+- **Currencies without cents,** such as the yen. The settings offer twelve that have two decimal places.
+
+### Choices we made
 
 Where the brief leaves room, we made a choice and wrote it down in [Requirements](docs/01-requirements.md). The ones you will notice first:
 
@@ -193,6 +274,7 @@ Read in this order:
 7. [Build plan](docs/07-build-plan.md): stages up to the deadline
 8. [Coding standards](docs/08-coding-standards.md): structure, comments, reuse and checks
 9. [Requirements checklist](docs/09-requirements-checklist.md): everything the brief makes mandatory, and its status
+10. [User manual](docs/10-user-manual.md): how to use the app, step by step and with pictures, for each role
 
 [**Decisions**](docs/decisions/README.md) records why each important choice was made.
 

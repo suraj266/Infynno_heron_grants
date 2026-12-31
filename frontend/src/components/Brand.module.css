@@ -1,33 +1,5 @@
 .brand {
   display: inline-flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-width: 0;
-}
-
-.mark {
-  flex: none;
-  width: 2.25rem;
-  height: 2.25rem;
-}
-
-.tile {
-  fill: var(--accent);
-}
-
-.neck {
-  fill: none;
-  stroke: var(--paper);
-  stroke-linecap: round;
-  stroke-width: 3.5;
-}
-
-.bill {
-  fill: var(--paper);
-}
-
-.text {
-  display: flex;
   flex-direction: column;
   min-width: 0;
   line-height: 1.3;

@@ -101,6 +101,39 @@ export async function findUnfinishedExport(
     .executeTakeFirst();
 }
 
+/**
+ * Locks an export that failed until the transaction ends, and returns who asked for it. Undefined
+ * if it doesn't exist, has expired or didn't fail.
+ */
+export async function lockFailedExport(
+  tx: Transaction,
+  { organisationId, exportId }: ExportKey,
+  now: Date,
+): Promise<{ requestedBy: number } | undefined> {
+  return tx
+    .selectFrom('exports')
+    .select('requested_by_user_id as requestedBy')
+    .where('org_id', '=', organisationId)
+    .where('id', '=', exportId)
+    .where('status', '=', 'failed')
+    .where('expires_at', '>', now)
+    .forUpdate()
+    .executeTakeFirst();
+}
+
+/** Lets an export wait for a worker again, as if it were new. */
+export async function restartExport(
+  tx: Transaction,
+  { organisationId, exportId }: ExportKey,
+): Promise<void> {
+  await tx
+    .updateTable('exports')
+    .set({ status: 'queued', rows_written: 0, finished_at: null, expires_at: null })
+    .where('org_id', '=', organisationId)
+    .where('id', '=', exportId)
+    .execute();
+}
+
 interface ExportChanges {
   status?: 'running' | 'ready' | 'failed';
   rowsWritten?: number;
