@@ -57,4 +57,4 @@ The optional features were started only after every mandatory one was Done.
 | Requirement | Stage | Status |
 |---|---|---|
 | README contains [everything the brief asks for](07-build-plan.md#what-the-readme-must-contain), including Notes | 7 | **Done** |
-| GitHub repository, with access for the assessors | 7 | To do |
+| GitHub repository, with access for the assessors | 7 | **Done** |
