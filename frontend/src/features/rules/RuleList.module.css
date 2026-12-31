@@ -1,0 +1,50 @@
+.refusal {
+  max-width: 60rem;
+  margin-bottom: var(--space-4);
+}
+
+.rules {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 60rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rule {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.number {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  /* In line with the title of the card beside it. */
+  margin-top: var(--space-5);
+  border-radius: 50%;
+  background: var(--accent-wash);
+  color: var(--accent-deep);
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  place-items: center;
+}
+
+/* For a rule that is off, and for the default, which isn't one of the numbered rules. */
+.off {
+  background: var(--neutral-wash);
+  color: var(--neutral-text);
+}
+
+.default {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.note {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}

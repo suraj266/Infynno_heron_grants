@@ -1,0 +1,37 @@
+{
+  "name": "heron-grants",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A web app for foundations to run their funding rounds",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "shared",
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "build": "tsc -b shared backend && npm run build -w frontend",
+    "typecheck": "tsc -b shared backend && tsc -p backend/tsconfig.test.json && tsc -p frontend",
+    "lint": "eslint . --max-warnings 0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run --project unit --project frontend",
+    "test:integration": "vitest run --project integration",
+    "check": "npm run format:check && npm run typecheck && npm run lint && npm run test"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "24.19.5",
+    "eslint": "10.17.0",
+    "eslint-config-prettier": "10.2.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.15.1",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.79.0",
+    "vitest": "5.1.2"
+  }
+}

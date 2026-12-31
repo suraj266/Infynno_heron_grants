@@ -1,0 +1,30 @@
+/*
+ * `:where` makes these weaker than any class, so that `Dialog` and `Drawer` can set the same
+ * properties. Without it, whichever file happens to be loaded last would win.
+ */
+:where(.modal) {
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: var(--paper);
+  box-shadow: var(--shadow-dialog);
+  color: inherit;
+}
+
+:where(.modal[open]) {
+  display: flex;
+  flex-direction: column;
+}
+
+.modal::backdrop {
+  background: var(--scrim);
+  animation: fade var(--slow) var(--ease-out);
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}

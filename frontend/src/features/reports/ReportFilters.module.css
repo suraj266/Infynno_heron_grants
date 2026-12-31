@@ -1,0 +1,25 @@
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(10.5rem, 100%), 1fr));
+  align-items: end;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+
+.note {
+  grid-column: 1 / -1;
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+/* The name of a round is longer than a day. */
+.filters > :has(select) {
+  grid-column: span 2;
+}
+
+/* Two beside each other still fit on a phone, and leave more of it for the report. */
+@media (max-width: 30rem) {
+  .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -1,0 +1,19 @@
+.leftOut {
+  margin-bottom: var(--space-4);
+}
+
+.ranked {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* Wide enough for three digits, so that the names below each other line up. */
+.rank {
+  flex: none;
+  min-width: 2rem;
+  color: var(--ink-soft);
+  font-size: var(--text-section);
+  font-weight: 600;
+  text-align: end;
+}

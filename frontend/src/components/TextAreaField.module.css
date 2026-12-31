@@ -1,0 +1,7 @@
+/* Grows with the text where the browser can do that, and by hand in the others. */
+.textarea {
+  display: block;
+  field-sizing: content;
+  max-height: 20rem;
+  resize: vertical;
+}

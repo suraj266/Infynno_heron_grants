@@ -1,0 +1,14 @@
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-12) var(--space-4);
+  text-align: center;
+}
+
+.text {
+  max-width: 26rem;
+  color: var(--ink-soft);
+  text-wrap: balance;
+}

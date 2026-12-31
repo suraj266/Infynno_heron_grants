@@ -1,0 +1,16 @@
+.outcome {
+  display: flex;
+  gap: var(--space-2);
+  font-weight: 500;
+}
+
+.icon {
+  /* In line with the first line of text. */
+  margin-top: 0.125rem;
+  color: var(--ink-soft);
+}
+
+.text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

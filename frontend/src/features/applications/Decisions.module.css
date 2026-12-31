@@ -1,0 +1,15 @@
+.decisions {
+  display: grid;
+  gap: var(--space-4);
+}
+
+/* A reason can have several lines. */
+.main {
+  white-space: pre-line;
+}
+
+.detail {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  font-weight: 400;
+}

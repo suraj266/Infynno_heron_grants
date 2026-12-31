@@ -1,0 +1,174 @@
+/* Scrolls by itself on a narrow screen, so that the page around it stays in place. */
+.box {
+  overflow-x: auto;
+  container-type: inline-size;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.heading {
+  height: 3rem;
+  padding: 0 var(--space-3);
+  border-bottom: 1px solid var(--hairline);
+  background: var(--paper-soft);
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  font-weight: 600;
+  text-align: start;
+  white-space: nowrap;
+}
+
+.cell {
+  /* Keeps the text of a narrow column readable. The box scrolls instead. */
+  min-width: 7rem;
+  max-width: 24rem;
+  height: 3.5rem;
+  padding: var(--space-2) var(--space-3);
+  overflow-wrap: break-word;
+}
+
+/* A little more room between the outer columns and the edge of the box. */
+:is(.heading, .cell):first-child {
+  padding-inline-start: var(--space-4);
+}
+
+:is(.heading, .cell):last-child {
+  padding-inline-end: var(--space-4);
+}
+
+/* The box scrolls on such a screen anyway, so dates and amounts needn't be broken up as well. */
+@media (max-width: 48rem) {
+  .cell {
+    min-width: 9rem;
+  }
+}
+
+/* Usually a name, which would become very tall in a narrow column. */
+.cell:first-child {
+  min-width: 13rem;
+}
+
+/* On a laptop, where a table of eight columns only just fits. */
+@container (48rem <= width < 62rem) {
+  .heading,
+  .cell {
+    padding-inline: var(--space-2);
+  }
+
+  .cell {
+    min-width: 6rem;
+  }
+
+  .cell:first-child {
+    min-width: 11rem;
+  }
+}
+
+/* A number is never broken, so its column needs no more than the longest one. */
+.cell.end {
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.end {
+  text-align: end;
+}
+
+/* As wide as its text, so that the arrow stands right beside it. */
+.sort {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--control-height-small);
+  margin-inline: calc(-1 * var(--space-2));
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-small);
+  background: transparent;
+  font-weight: inherit;
+  cursor: pointer;
+  transition:
+    background-color var(--quick),
+    color var(--quick);
+}
+
+.sort:hover {
+  background: var(--paper-pressed);
+  color: var(--ink);
+}
+
+.sort:focus-visible {
+  outline-offset: -2px;
+}
+
+.sort svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+[aria-sort] > .sort {
+  color: var(--accent);
+}
+
+/* The link or button of a row covers it, and needs the row to measure itself by. */
+.row {
+  position: relative;
+  transition: background-color var(--quick);
+}
+
+.row + .row > .cell {
+  border-top: 1px solid var(--hairline);
+}
+
+.row:hover {
+  background: var(--paper-soft);
+}
+
+.opener,
+.opener:hover {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.opener::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.opener:focus-visible {
+  outline: none;
+}
+
+.opener:focus-visible::after {
+  border-radius: var(--radius-small);
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* Other buttons and links in the row lie above that one, or they couldn't be clicked. */
+.cell :is(a, button):not(.opener) {
+  position: relative;
+  z-index: 1;
+}
+
+/* Only after a moment, so that a fast answer doesn't make the table flicker. */
+.rows[aria-busy='true'] {
+  opacity: 0.5;
+  transition: opacity var(--quick) 200ms;
+}
+
+.instead {
+  padding: 0;
+}

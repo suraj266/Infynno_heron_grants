@@ -1,0 +1,40 @@
+.list {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.row {
+  display: grid;
+  align-items: baseline;
+  gap: 0 var(--space-4);
+}
+
+.label {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  color: var(--ink-soft);
+}
+
+/* An icon has no baseline of its own. This puts it in line with the first line of text. */
+.label svg {
+  align-self: flex-start;
+  margin-top: 0.125rem;
+}
+
+.value {
+  min-width: 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+/* Beside each other as soon as the list itself has room, in a narrow drawer or on a wide page. */
+.container {
+  container-type: inline-size;
+}
+
+@container (min-width: 24rem) {
+  .row {
+    grid-template-columns: minmax(10rem, 2fr) 5fr;
+  }
+}

@@ -1,0 +1,12 @@
+.none {
+  color: var(--ink-faint);
+}
+
+.footer {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: center;
+  margin-top: var(--space-4);
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}

@@ -1,0 +1,9 @@
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.consequences {
+  display: grid;
+  gap: var(--space-3);
+}

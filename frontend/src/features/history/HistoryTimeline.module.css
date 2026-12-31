@@ -1,0 +1,109 @@
+.timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Only after a moment, so that a fast answer doesn't make the list flicker. */
+.timeline[aria-busy='true'] {
+  opacity: 0.5;
+  transition: opacity var(--quick) 200ms;
+}
+
+.entry {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.entry:not(:last-child) {
+  padding-bottom: var(--space-6);
+}
+
+/* The line from one marker to the next. Markers are 2rem wide, like an avatar. */
+.entry:not(:last-child)::before {
+  position: absolute;
+  top: 2.25rem;
+  bottom: 0.25rem;
+  left: 1rem;
+  width: 1px;
+  background: var(--hairline);
+  content: '';
+}
+
+.marker {
+  display: inline-grid;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--neutral-wash);
+  color: var(--neutral-text);
+  place-items: center;
+}
+
+.marker svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.content {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
+  /* Puts a single line of text beside the middle of the marker. */
+  padding-top: 0.25rem;
+}
+
+.sentence {
+  /* The time moves below a long sentence before that is squeezed into a narrow column. */
+  flex: 1 1 14rem;
+  overflow-wrap: anywhere;
+}
+
+.name {
+  font-weight: 600;
+}
+
+.time {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  white-space: nowrap;
+}
+
+.record {
+  overflow-wrap: anywhere;
+}
+
+.changes {
+  margin-top: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--paper-soft);
+  font-size: var(--text-small);
+}
+
+/* Reasons can have several lines. */
+.value {
+  white-space: pre-line;
+}
+
+.old {
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+
+.arrow {
+  width: 0.875rem;
+  height: 0.875rem;
+  margin-inline: var(--space-2);
+  color: var(--ink-faint);
+  vertical-align: -0.125rem;
+}

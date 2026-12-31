@@ -1,0 +1,12 @@
+.rounds {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(24rem, 100%), 1fr));
+  gap: var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+
+/* Stretches the cards in a row to the same height. */
+.rounds > li {
+  display: grid;
+}

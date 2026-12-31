@@ -1,0 +1,238 @@
+# Heron Grants on one computer. Start everything with:
+#
+#   cp .env.example .env
+#   docker compose up -d --build --wait
+#
+# Every setting comes from .env, and .env.example explains them. This file has only what the
+# containers are and how they fit together.
+# Image versions are fixed by digest, so the app starts the same way everywhere
+# (docs/decisions/015-compose-and-pinned-images.md).
+
+name: heron-grants
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: 10m, max-file: '3' }
+
+# Settings shared by everything that runs the backend image.
+x-backend: &backend
+  image: heron-grants-backend
+  build:
+    context: .
+    dockerfile: backend/Dockerfile
+    target: production
+  logging: *logging
+
+# A name without a value takes it from .env. The backend checks all of them when it starts, and lists
+# every one that is missing or wrong. They are named one by one instead of handing on the whole file,
+# because the API has no use for the root password of MySQL.
+x-backend-environment: &backend-environment
+  APP_URL:
+  DATABASE_HOST:
+  DATABASE_PORT:
+  DATABASE_NAME:
+  DATABASE_USER:
+  DATABASE_PASSWORD:
+  DATABASE_POOL_SIZE:
+  S3_BUCKET:
+  S3_REGION:
+  S3_ENDPOINT:
+  AWS_ACCESS_KEY_ID:
+  AWS_SECRET_ACCESS_KEY:
+  REDIS_URL:
+  SMTP_URL:
+  EMAIL_FROM:
+  ENCRYPTION_KEYS:
+  COOKIE_SECURE:
+  SESSION_HOURS:
+  TRUSTED_PROXY_HOPS:
+  API_REQUESTS_PER_MINUTE:
+  WEBHOOK_ALLOWED_HOSTS:
+  LOG_LEVEL:
+
+x-api: &api
+  <<: *backend
+  restart: unless-stopped
+  stop_grace_period: 20s
+  healthcheck:
+    test:
+      - CMD
+      - node
+      - -e
+      - "fetch('http://127.0.0.1:3000/health/ready').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+    interval: 5s
+    timeout: 4s
+    retries: 12
+  depends_on:
+    migrate: { condition: service_completed_successfully }
+    redis: { condition: service_healthy }
+    s3: { condition: service_healthy }
+
+services:
+  web:
+    image: heron-grants-web
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    restart: unless-stopped
+    logging: *logging
+    ports: ['${WEB_PORT:?missing in .env, see .env.example}:80']
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, 'http://127.0.0.1/']
+      interval: 5s
+      timeout: 4s
+      retries: 6
+    depends_on:
+      api-1: { condition: service_healthy }
+      api-2: { condition: service_healthy }
+
+  # Two named copies instead of "replicas: 2", so that either one can be stopped by name.
+  api-1:
+    <<: *api
+    environment: { <<: *backend-environment, INSTANCE_NAME: api-1 }
+
+  api-2:
+    <<: *api
+    environment: { <<: *backend-environment, INSTANCE_NAME: api-2 }
+
+  worker:
+    <<: *backend
+    command: [node, --enable-source-maps, dist/worker.js]
+    environment: { <<: *backend-environment, INSTANCE_NAME: worker }
+    restart: unless-stopped
+    stop_grace_period: 30s
+    # Lets webhooks reach a program on this computer. Docker on Linux doesn't know the name by itself.
+    extra_hosts: ['host.docker.internal:host-gateway']
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+      s3: { condition: service_healthy }
+
+  # Applies database changes and exits. Nothing else starts before it has succeeded.
+  migrate:
+    <<: *backend
+    command: [node, --run, migrate]
+    environment: { <<: *backend-environment, INSTANCE_NAME: migrate }
+    depends_on:
+      mysql: { condition: service_healthy }
+
+  # One-off commands:  docker compose run --rm tools seed
+  tools:
+    <<: *backend
+    profiles: [tools]
+    entrypoint: [node, --run]
+    environment: { <<: *backend-environment, INSTANCE_NAME: tools }
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      s3: { condition: service_healthy }
+
+  # All tests:  docker compose run --rm test
+  # They create their own database and never touch the demo data. Whatever .env says, they use the
+  # containers next to them, so that they can never reach a real database or mail server.
+  test:
+    image: heron-grants-test
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: test
+    profiles: [test]
+    environment:
+      TEST_DATABASE_HOST: mysql
+      TEST_DATABASE_PORT: 3306
+      TEST_DATABASE_USER: root
+      TEST_DATABASE_PASSWORD: ${MYSQL_ROOT_PASSWORD:?missing in .env, see .env.example}
+      TEST_REDIS_URL: redis://redis:6379
+      TEST_S3_ENDPOINT: http://s3:4566
+      TEST_SMTP_URL: smtp://mailpit:1025
+      TEST_MAILPIT_URL: http://mailpit:8025
+      AWS_ACCESS_KEY_ID: local-only
+      AWS_SECRET_ACCESS_KEY: local-only
+    depends_on:
+      mysql: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      s3: { condition: service_healthy }
+      mailpit: { condition: service_healthy }
+
+  # For trying out webhooks. It prints what it receives:
+  #   docker compose --profile webhooks up -d webhook-receiver
+  webhook-receiver:
+    <<: *backend
+    profiles: [webhooks]
+    command: [node, --run, receive-webhooks]
+    environment:
+      WEBHOOK_SECRET:
+
+  mysql:
+    image: mysql:8.4@sha256:40cbe63f35f4ebcf8261d4bf3eceabce8a7d0043fef38b36315206a0c91a60ea
+    restart: unless-stopped
+    logging: *logging
+    # The binary log would need extra rights to create the triggers that protect the history,
+    # and nothing here copies the database to another server.
+    command:
+      - --skip-log-bin
+      - --default-time-zone=+00:00
+      - --transaction-isolation=READ-COMMITTED
+      - --innodb-buffer-pool-size=512M
+    environment:
+      MYSQL_DATABASE: ${DATABASE_NAME:?missing in .env, see .env.example}
+      MYSQL_USER: ${DATABASE_USER:?missing in .env, see .env.example}
+      MYSQL_PASSWORD: ${DATABASE_PASSWORD:?missing in .env, see .env.example}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?missing in .env, see .env.example}
+    volumes: ['mysql-data:/var/lib/mysql']
+    # Through the network address: while MySQL prepares a new data folder it answers only on its
+    # socket, and would look ready too early.
+    healthcheck:
+      test: [CMD, mysqladmin, ping, -h, 127.0.0.1, --silent]
+      interval: 3s
+      timeout: 5s
+      retries: 60
+
+  # Only live updates and counters, so nothing is written to disk.
+  redis:
+    image: redis:7.4-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    restart: unless-stopped
+    logging: *logging
+    command: [redis-server, --save, '', --appendonly, 'no']
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # Stands in for Amazon S3. LocalStack, with a script that keeps the files when it restarts.
+  s3:
+    image: heron-grants-s3
+    build: infra/localstack
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      SERVICES: s3
+      EAGER_SERVICE_LOADING: 1
+      DISABLE_EVENTS: 1
+      S3_BUCKET: ${S3_BUCKET:?missing in .env, see .env.example}
+    volumes: ['s3-files:/backup']
+    # Saves its files before it stops (infra/localstack/entrypoint.sh).
+    stop_grace_period: 30s
+    # Healthy only when that script has loaded the saved files again.
+    healthcheck:
+      test:
+        [CMD-SHELL, 'curl -sf http://127.0.0.1:4566/_localstack/init/ready | grep -q SUCCESSFUL']
+      interval: 3s
+      timeout: 5s
+      retries: 60
+
+  # Catches every email instead of sending it. Read them in the browser, at MAIL_PORT.
+  mailpit:
+    image: axllent/mailpit:v1.27@sha256:e22dce5b36f93c77082e204a3942fb6b283b7896e057458400a4c88344c3df68
+    restart: unless-stopped
+    logging: *logging
+    ports: ['${MAIL_PORT:?missing in .env, see .env.example}:8025']
+    healthcheck:
+      test: [CMD, /mailpit, readyz]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  mysql-data:
+  s3-files:

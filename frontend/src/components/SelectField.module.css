@@ -1,0 +1,23 @@
+/* With the name of the element, to win from `.control` in whatever order the files are loaded. */
+select.select {
+  overflow: hidden;
+  appearance: none;
+  text-overflow: ellipsis;
+  /* Room for the arrow, which lies on top so that a click on it opens the list. */
+  padding-right: var(--space-8);
+  cursor: pointer;
+}
+
+.frame {
+  position: relative;
+}
+
+.arrow {
+  position: absolute;
+  top: calc(50% - 0.5rem);
+  right: var(--space-3);
+  width: 1rem;
+  height: 1rem;
+  color: var(--ink-soft);
+  pointer-events: none;
+}

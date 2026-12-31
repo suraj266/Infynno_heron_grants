@@ -1,0 +1,51 @@
+.tabs {
+  display: flex;
+  gap: var(--space-5);
+  overflow-x: auto;
+  border-bottom: 1px solid var(--hairline);
+}
+
+/* What follows links to views is a part of the page, and not a panel with its own space. */
+.views {
+  margin-bottom: var(--space-5);
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: 2px var(--space-1) 0;
+  border: 0;
+  /* Always there, so that the label doesn't move when the tab is chosen. */
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--ink-soft);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color var(--quick),
+    border-color var(--quick);
+}
+
+.tab:hover {
+  color: var(--ink);
+}
+
+.tab[aria-selected='true'],
+.tab[aria-current='page'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Inside the tab, because the row cuts off what sticks out of it. */
+.tab:focus-visible {
+  border-radius: var(--radius-small);
+  outline-offset: -2px;
+}
+
+.panel {
+  padding-top: var(--space-5);
+}

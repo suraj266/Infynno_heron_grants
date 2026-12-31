@@ -1,0 +1,26 @@
+.review {
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-5);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-card);
+}
+
+.title {
+  font-size: var(--text-section);
+}
+
+.explanation {
+  color: var(--ink-soft);
+}
+
+.result {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--paper-soft);
+}
+
+.score {
+  font-size: var(--text-section);
+  font-variant-numeric: tabular-nums;
+}

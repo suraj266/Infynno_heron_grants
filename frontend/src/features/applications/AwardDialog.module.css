@@ -1,0 +1,8 @@
+.amount {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.amount > button {
+  justify-self: start;
+}

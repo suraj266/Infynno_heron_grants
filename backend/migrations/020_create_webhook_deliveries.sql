@@ -1,0 +1,21 @@
+CREATE TABLE webhook_deliveries (
+  id                BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  org_id            BIGINT UNSIGNED NOT NULL,
+  endpoint_id       BIGINT UNSIGNED NOT NULL,
+  application_id    BIGINT UNSIGNED NOT NULL,
+  event_id          CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL COMMENT 'Same on every retry; receivers use it to ignore repeats',
+  event_type        ENUM('application.status_changed', 'application.awarded', 'application.disbursed') NOT NULL,
+  payload           JSON            NOT NULL,
+  status            ENUM('pending', 'delivered', 'failed') NOT NULL DEFAULT 'pending',
+  attempts          SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  last_status_code  SMALLINT UNSIGNED NULL,
+  last_error        VARCHAR(500)    NULL,
+  created_at        DATETIME(3)     NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  delivered_at      DATETIME(3)     NULL,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_deliveries_event (endpoint_id, event_id),
+  KEY ix_deliveries_endpoint (org_id, endpoint_id, id),
+  KEY ix_deliveries_application (org_id, application_id),
+  CONSTRAINT fk_deliveries_endpoint FOREIGN KEY (org_id, endpoint_id) REFERENCES webhook_endpoints (org_id, id),
+  CONSTRAINT fk_deliveries_application FOREIGN KEY (org_id, application_id) REFERENCES applications (org_id, id)
+) ENGINE = InnoDB;

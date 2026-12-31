@@ -1,0 +1,16 @@
+/* The date and the time are one moment, so they stay side by side, also on a phone. */
+.closing {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: var(--space-3);
+  /* A message above one of the two pushes only that one down. */
+  align-items: end;
+}
+
+.closingNote {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: var(--space-2);
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}

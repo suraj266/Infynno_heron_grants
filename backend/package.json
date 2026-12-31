@@ -1,0 +1,43 @@
+{
+  "name": "@heron/backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The Heron Grants API and background worker",
+  "type": "module",
+  "scripts": {
+    "migrate": "node --enable-source-maps dist/commands/migrate.js",
+    "seed": "node --enable-source-maps dist/commands/seed.js",
+    "load-large": "node --enable-source-maps dist/commands/load-large.js",
+    "receive-webhooks": "node --enable-source-maps dist/commands/receive-webhooks.js"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "3.1195.0",
+    "@aws-sdk/lib-storage": "3.1195.0",
+    "@heron/shared": "0.1.0",
+    "argon2": "0.45.3",
+    "express": "5.3.0",
+    "ioredis": "6.2.0",
+    "kysely": "0.29.10",
+    "luxon": "3.7.2",
+    "multer": "2.5.0",
+    "mysql2": "3.27.0",
+    "nodemailer": "11.4.1",
+    "pdfkit": "0.21.0",
+    "pino": "10.4.0",
+    "pino-http": "11.0.0",
+    "swagger-ui-dist": "5.36.0",
+    "ws": "8.23.4",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.6",
+    "@types/luxon": "3.7.6",
+    "@types/multer": "2.3.0",
+    "@types/nodemailer": "8.0.2",
+    "@types/pdfkit": "0.17.7",
+    "@types/supertest": "7.2.1",
+    "@types/swagger-ui-dist": "3.30.6",
+    "@types/ws": "8.18.2",
+    "supertest": "7.3.2"
+  }
+}

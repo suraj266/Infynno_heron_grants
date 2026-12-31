@@ -1,0 +1,10 @@
+.tab {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.values {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+}

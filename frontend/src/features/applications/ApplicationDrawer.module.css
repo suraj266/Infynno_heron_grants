@@ -1,0 +1,25 @@
+/* Belongs to the title above it. */
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  /* As high as the pictures of the viewers, so that nothing moves when someone comes or goes. */
+  min-height: 2rem;
+  margin-top: calc(-1 * var(--space-2));
+  margin-bottom: var(--space-5);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.overview {
+  display: grid;
+  /* Without this, a wide row in one of the tabs would stretch the drawer. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+}

@@ -1,0 +1,10 @@
+.content {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}

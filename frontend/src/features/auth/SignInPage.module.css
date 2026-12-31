@@ -1,0 +1,58 @@
+.page {
+  display: grid;
+  min-height: 100dvh;
+  padding: var(--space-3);
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-3);
+}
+
+/* A sheet of paper on the grey, like the pages behind it. */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  width: 100%;
+  max-width: 26rem;
+  padding: var(--space-6);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-page);
+  background: var(--paper);
+  box-shadow: var(--shadow-card);
+}
+
+.title {
+  font-size: var(--text-title);
+  letter-spacing: -0.01em;
+}
+
+.help {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+/* The scene joins in once there is room for it beside the form. */
+@media (min-width: 60rem) {
+  .page {
+    grid-template-columns: clamp(28rem, 42vw, 38rem) minmax(0, 1fr);
+  }
+
+  .main {
+    align-items: center;
+    padding: var(--space-6);
+  }
+
+  /* A fixed distance rather than centred, so the form stays put when a message appears. */
+  .card {
+    margin-top: 12vh;
+    padding: var(--space-8);
+  }
+
+  .brand {
+    align-self: flex-start;
+  }
+}

@@ -1,0 +1,21 @@
+.viewers {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.avatars {
+  display: flex;
+  flex: none;
+}
+
+/* Like a small stack of cards, with an edge that keeps the circles apart. */
+.avatars > * {
+  box-shadow: 0 0 0 2px var(--paper);
+}
+
+.avatars > * + * {
+  margin-left: calc(-1 * var(--space-2));
+}

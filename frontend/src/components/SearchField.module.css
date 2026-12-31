@@ -1,0 +1,4 @@
+/* The button beside the text does the same in every browser. */
+.input::-webkit-search-cancel-button {
+  display: none;
+}

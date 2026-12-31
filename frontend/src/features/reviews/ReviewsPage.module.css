@@ -1,0 +1,5 @@
+/* Wide enough that only the time can move to a second line, and not a part of the date. */
+.moment {
+  display: inline-block;
+  min-width: 6rem;
+}

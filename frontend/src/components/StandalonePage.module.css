@@ -1,0 +1,17 @@
+.page {
+  display: grid;
+  gap: var(--space-8);
+  align-content: center;
+  justify-items: center;
+  min-height: 100dvh;
+  padding: var(--space-4);
+}
+
+.sheet {
+  width: min(32rem, 100%);
+  padding: var(--space-8);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-page);
+  background: var(--paper);
+  box-shadow: var(--shadow-card);
+}

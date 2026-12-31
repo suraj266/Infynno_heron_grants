@@ -1,0 +1,40 @@
+/* Each class only sets the two colours. What uses them decides where they go. */
+.neutral {
+  --tone-text: var(--neutral-text);
+  --tone-wash: var(--neutral-wash);
+}
+
+.blue {
+  --tone-text: var(--blue-text);
+  --tone-wash: var(--blue-wash);
+}
+
+.purple {
+  --tone-text: var(--purple-text);
+  --tone-wash: var(--purple-wash);
+}
+
+.amber {
+  --tone-text: var(--amber-text);
+  --tone-wash: var(--amber-wash);
+}
+
+.green {
+  --tone-text: var(--green-text);
+  --tone-wash: var(--green-wash);
+}
+
+.red {
+  --tone-text: var(--red-text);
+  --tone-wash: var(--red-wash);
+}
+
+.teal {
+  --tone-text: var(--teal-text);
+  --tone-wash: var(--teal-wash);
+}
+
+.pink {
+  --tone-text: var(--pink-text);
+  --tone-wash: var(--pink-wash);
+}

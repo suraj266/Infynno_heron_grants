@@ -1,0 +1,9 @@
+.content {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.help {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}

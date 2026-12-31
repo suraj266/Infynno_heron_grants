@@ -1,0 +1,62 @@
+.drawer {
+  width: 100%;
+  height: 100dvh;
+  margin: 0 0 0 auto;
+  animation: slide-in var(--slow) var(--ease-out);
+}
+
+@keyframes slide-in {
+  from {
+    translate: 100%;
+  }
+}
+
+.bar {
+  display: flex;
+  flex: none;
+  padding: var(--space-3) var(--space-4) 0;
+}
+
+.content {
+  flex: 1;
+  min-height: 0;
+  padding: var(--space-3) var(--space-5) var(--space-8);
+  overflow-y: auto;
+}
+
+.title {
+  margin-bottom: var(--space-5);
+  font-size: var(--text-title);
+  overflow-wrap: anywhere;
+}
+
+/* With room around it, it floats beside the page like the sidebar on the other side. */
+@media (min-width: 48rem) {
+  .drawer {
+    max-width: calc(100vw - 2 * var(--space-3));
+    height: calc(100dvh - 2 * var(--space-3));
+    margin: var(--space-3) var(--space-3) var(--space-3) auto;
+    border-radius: var(--radius-page);
+    transition: width var(--slow) var(--ease-out);
+  }
+
+  .medium {
+    width: 38rem;
+  }
+
+  .wide {
+    width: 50rem;
+  }
+
+  .full {
+    width: 88rem;
+  }
+
+  .bar {
+    padding: var(--space-4) var(--space-5) 0;
+  }
+
+  .content {
+    padding: var(--space-4) var(--space-8) var(--space-8);
+  }
+}

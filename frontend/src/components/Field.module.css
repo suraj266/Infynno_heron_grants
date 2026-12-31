@@ -1,0 +1,52 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.label {
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+.hint {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.error {
+  color: var(--red-text);
+  font-size: var(--text-small);
+  font-weight: 500;
+}
+
+.control {
+  width: 100%;
+  min-height: var(--control-height);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--control-edge);
+  border-radius: var(--radius-control);
+  background: var(--paper);
+  transition: border-color var(--quick);
+}
+
+/* The browser's own calendar and clock buttons would make these a little higher than the rest. */
+.control:is([type='date'], [type='time']) {
+  height: var(--control-height);
+}
+
+/* `:where` keeps these as weak as the class itself, so that `ControlGroup` can take them over. */
+.control:where(:hover) {
+  border-color: var(--ink-soft);
+}
+
+/* On the edge itself, so that the field doesn't seem to grow. */
+.control:focus-visible {
+  outline-offset: -1px;
+}
+
+.control:where([aria-invalid]) {
+  border-color: var(--red-text);
+  box-shadow: inset 0 0 0 1px var(--red-text);
+}

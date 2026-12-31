@@ -1,0 +1,121 @@
+.layout {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: var(--space-2);
+  min-height: 100dvh;
+  padding: var(--space-2);
+}
+
+/* Off screen until it gets focus, which is the first thing a keyboard user reaches. */
+.skipLink {
+  position: absolute;
+  z-index: 1;
+  top: var(--space-2);
+  left: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--paper);
+  translate: 0 -200%;
+}
+
+.skipLink:focus {
+  box-shadow: var(--shadow-menu);
+  translate: none;
+}
+
+.sidebar {
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-page);
+  background: var(--paper-soft);
+}
+
+.topBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3);
+}
+
+.home {
+  min-width: 0;
+  border-radius: var(--radius-control);
+  color: inherit;
+  text-decoration: none;
+}
+
+.menu {
+  display: none;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-3);
+}
+
+.menu[data-open='true'] {
+  display: flex;
+}
+
+/* Whoever may not do the main action gets no empty space instead of it. */
+.mainAction:empty {
+  display: none;
+}
+
+.mainAction > * {
+  width: 100%;
+}
+
+.account {
+  padding: var(--space-3) var(--space-1) 0 var(--space-3);
+  border-top: 1px solid var(--hairline);
+}
+
+.content {
+  min-width: 0;
+  padding: var(--space-5) var(--space-4) var(--space-8);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-page);
+  background: var(--paper);
+  box-shadow: var(--shadow-card);
+}
+
+@media (min-width: 60rem) {
+  .layout {
+    grid-template-rows: none;
+    grid-template-columns: 16rem minmax(0, 1fr);
+    gap: var(--space-3);
+    padding: var(--space-3);
+  }
+
+  .sidebar {
+    position: sticky;
+    top: var(--space-3);
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - 2 * var(--space-3));
+  }
+
+  .topBar {
+    padding: var(--space-4) var(--space-4) var(--space-3);
+  }
+
+  .menuButton {
+    display: none;
+  }
+
+  /* The links scroll by themselves on a low screen. The account stays in view below them. */
+  .menu {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .links {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .content {
+    padding: var(--space-8);
+  }
+}

@@ -1,0 +1,79 @@
+.field {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  composes: label from '../../components/Field.module.css';
+  padding: 0;
+}
+
+.hint {
+  composes: hint from '../../components/Field.module.css';
+}
+
+.error {
+  composes: error from '../../components/Field.module.css';
+}
+
+/*
+ * One row where there is room, and otherwise as many rows as it takes. Without a max-width: the
+ * browser would count the columns that fit into that, and the row would stick out of a phone.
+ */
+.scores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, 2.625rem);
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+}
+
+.score {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control-height-small);
+  border: 1px solid var(--control-edge);
+  border-radius: var(--radius-small);
+  background: var(--paper);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    background-color var(--quick),
+    border-color var(--quick),
+    color var(--quick);
+}
+
+.score:hover {
+  border-color: var(--ink-soft);
+  background: var(--paper-soft);
+}
+
+.score:has(:checked) {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--paper);
+}
+
+.score:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.field[aria-invalid] .score {
+  border-color: var(--red-text);
+}
+
+/* Covers the number, so that it is still what a finger or a screen reader finds there. */
+.radio {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}

@@ -1,0 +1,16 @@
+{
+  "name": "@heron/shared",
+  "version": "0.1.0",
+  "private": true,
+  "description": "What the backend and the frontend must agree on: fixed lists, permissions and request schemas",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  }
+}

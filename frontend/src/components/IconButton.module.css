@@ -1,0 +1,32 @@
+.button {
+  display: inline-grid;
+  flex: none;
+  width: var(--control-height-small);
+  height: var(--control-height-small);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+  place-items: center;
+  transition:
+    background-color var(--quick),
+    color var(--quick);
+}
+
+.button:not([aria-disabled]):hover {
+  background: var(--paper-pressed);
+  color: var(--ink);
+}
+
+.button[aria-disabled] {
+  cursor: default;
+  opacity: 0.4;
+}
+
+/* Busy isn't the same as unavailable. */
+.button[aria-busy] {
+  cursor: progress;
+  opacity: 1;
+}

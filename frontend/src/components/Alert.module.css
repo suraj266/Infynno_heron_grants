@@ -1,0 +1,18 @@
+.alert {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--tone-wash);
+}
+
+.icon {
+  /* In line with the first line of text. */
+  margin-top: 0.125rem;
+  color: var(--tone-text);
+}
+
+.message {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

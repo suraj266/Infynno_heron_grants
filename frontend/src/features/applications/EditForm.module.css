@@ -1,0 +1,39 @@
+.editor {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.attachment {
+  margin-bottom: var(--space-5);
+}
+
+/* Short values, two in a row. */
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
+  align-items: end;
+  gap: var(--space-5) var(--space-4);
+}
+
+.viewer {
+  display: none;
+}
+
+/* The PDF stays in view beside the form, so that both can be compared without scrolling back. */
+@media (min-width: 64rem) {
+  .editor {
+    grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .attachment {
+    display: none;
+  }
+
+  .viewer {
+    position: sticky;
+    top: 0;
+    display: block;
+    height: calc(100dvh - 12rem);
+  }
+}
