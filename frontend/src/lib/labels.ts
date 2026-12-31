@@ -77,5 +77,6 @@ export const EMAIL_LABELS: Readonly<Record<EmailType, string>> = {
   review_moved: 'A review was moved to them',
   reviewer_missing: 'Nobody can review',
   application_scored: 'All reviews are in',
+  mentioned: 'A comment mentions them',
   bank_account_changed: 'A bank account changed',
 };

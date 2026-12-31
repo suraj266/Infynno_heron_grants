@@ -9,6 +9,7 @@ export * from './permissions.js';
 export * from './schemas/api-keys.js';
 export * from './schemas/applicants.js';
 export * from './schemas/applications.js';
+export * from './schemas/comments.js';
 export * from './schemas/common.js';
 export * from './schemas/conflicts.js';
 export * from './schemas/dashboard.js';

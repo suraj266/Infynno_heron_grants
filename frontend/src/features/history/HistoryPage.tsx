@@ -23,6 +23,7 @@ const ENTITY_TYPE_LABELS: Readonly<Record<AuditEntityType, string>> = {
   api_key: 'API keys',
   applicant: 'Applicants',
   application: 'Applications',
+  comment: 'Comments',
   conflict: 'Conflicts of interest',
   organisation: 'Settings',
   review: 'Reviews',

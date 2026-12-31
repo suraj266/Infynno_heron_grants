@@ -12,8 +12,10 @@ import {
 } from '../applicants/bank-accounts.repository.js';
 import { canSeeApplication } from '../applications/application-access.js';
 import { getApplication, type StoredApplication } from '../applications/applications.repository.js';
-import type { UserActor } from '../auth/permissions.js';
+import { can, type UserActor } from '../auth/permissions.js';
+import { findComment } from '../comments/comments.repository.js';
 import {
+  areReviewsHidden,
   canTakePlace,
   findAvailableReviewers,
   hasPendingReview,
@@ -71,6 +73,13 @@ export async function composeEmail(
     case 'application_scored':
       // Also when an Admin was faster and has decided already. Only a score that is gone is no news.
       return application.finalScore === null ? undefined : applicationScored(application);
+    case 'mentioned': {
+      // They may have been asked for a review since, and get to read the comments after that.
+      if (await areReviewsHidden(db, actor, applicationId)) return undefined;
+      const comment = await findComment(db, organisationId, job.commentId);
+      const path = can(actor, 'applications.view_all') ? 'applications' : 'reviews';
+      return comment && mentioned(application, comment, `/${path}/${applicationId}`);
+    }
   }
 }
 
@@ -130,6 +139,22 @@ function applicationScored(application: StoredApplication): EmailContent {
       `Its final score is ${finalScore} out of 10.${next}`,
     ],
     link: { label: 'Open the application', path: `/applications/${application.id}` },
+  };
+}
+
+function mentioned(
+  application: StoredApplication,
+  { authorName, body }: { authorName: string; body: string },
+  path: string,
+): EmailContent {
+  return {
+    subject: `${authorName} mentioned you: ${titleOf(application)}`,
+    paragraphs: [
+      `${authorName} mentioned you in a comment on an application.`,
+      describe(application),
+      ...body.split(/\n+/),
+    ],
+    link: { label: 'Open the application', path },
   };
 }
 

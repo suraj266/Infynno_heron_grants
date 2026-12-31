@@ -368,6 +368,35 @@ CREATE TABLE reviews (
   CONSTRAINT ck_reviews_void CHECK ((status = 'void') = (void_reason IS NOT NULL AND voided_at IS NOT NULL))
 ) ENGINE = InnoDB;
 
+-- What people write to each other about an application. Nobody can change or delete a comment, so
+-- an answer never stands below something that was reworded later.
+CREATE TABLE application_comments (
+  id              BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  org_id          BIGINT UNSIGNED NOT NULL,
+  application_id  BIGINT UNSIGNED NOT NULL,
+  author_id       BIGINT UNSIGNED NOT NULL,
+  body            VARCHAR(2000)   NOT NULL,
+  created_at      DATETIME(3)     NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_comments_org_id (org_id, id),
+  KEY ix_comments_application (org_id, application_id, id),
+  KEY ix_comments_author (org_id, author_id),
+  CONSTRAINT fk_comments_application FOREIGN KEY (org_id, application_id) REFERENCES applications (org_id, id),
+  CONSTRAINT fk_comments_author FOREIGN KEY (org_id, author_id) REFERENCES users (org_id, id),
+  CONSTRAINT ck_comments_body CHECK (body <> '')
+) ENGINE = InnoDB;
+
+-- Whom a comment mentions. The text has their names as they were when it was written.
+CREATE TABLE comment_mentions (
+  org_id      BIGINT UNSIGNED NOT NULL,
+  comment_id  BIGINT UNSIGNED NOT NULL,
+  user_id     BIGINT UNSIGNED NOT NULL,
+  PRIMARY KEY (org_id, comment_id, user_id),
+  KEY ix_comment_mentions_user (org_id, user_id),
+  CONSTRAINT fk_comment_mentions_comment FOREIGN KEY (org_id, comment_id) REFERENCES application_comments (org_id, id),
+  CONSTRAINT fk_comment_mentions_user FOREIGN KEY (org_id, user_id) REFERENCES users (org_id, id)
+) ENGINE = InnoDB;
+
 -- The primary key allows one payment per application.
 CREATE TABLE payments (
   org_id                  BIGINT UNSIGNED NOT NULL,

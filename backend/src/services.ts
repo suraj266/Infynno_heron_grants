@@ -21,6 +21,10 @@ import { createHistoryService, type HistoryService } from './features/audit/hist
 import { createAuthService, type AuthService } from './features/auth/auth.service.js';
 import { createProfileService, type ProfileService } from './features/auth/profile.service.js';
 import {
+  createCommentsService,
+  type CommentsService,
+} from './features/comments/comments.service.js';
+import {
   createConflictsService,
   type ConflictsService,
 } from './features/conflicts/conflicts.service.js';
@@ -72,6 +76,7 @@ export interface Services {
   applicants: ApplicantsService;
   applications: ApplicationsService;
   auth: AuthService;
+  comments: CommentsService;
   dashboard: DashboardService;
   decisions: DecisionsService;
   exports: ExportsService;
@@ -114,6 +119,7 @@ export function createServices({
     applicants: createApplicantsService({ db, encryption, logger }),
     applications: createApplicationsService({ db, storage, logger }),
     auth: createAuthService({ db, limiter, clock, sessionHours: config.sessionHours }),
+    comments: createCommentsService(db),
     dashboard: createDashboardService(db, clock),
     decisions: createDecisionsService(db),
     exports: createExportsService({ db, storage, clock }),

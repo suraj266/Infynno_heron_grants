@@ -1,6 +1,6 @@
 # 3. Database design
 
-MySQL 8.4, 22 tables. The full definition is in [schema.sql](database/schema.sql), and it has been loaded and tested on a real MySQL 8.4 ([how](#checking-it-yourself)).
+MySQL 8.4, 24 tables. The full definition is in [schema.sql](database/schema.sql), and it has been loaded and tested on a real MySQL 8.4 ([how](#checking-it-yourself)).
 
 ![All tables](images/09-erd-overview.png)
 
@@ -49,6 +49,8 @@ One MySQL difference shapes many choices: InnoDB stores a table **in primary key
 **`reviews`** keeps void reviews instead of deleting them. `active_reviewer_id` is generated: it is the reviewer's id, or `NULL` once the review is void. A unique key on it means one *active* review per person and application.
 
 **`payments`** uses the application as its primary key, so a second payment is impossible.
+
+**`application_comments`** are never changed or deleted. **`comment_mentions`** has one row for each person a comment mentions, so the text isn't searched for names again.
 
 ### Rules the database enforces itself
 

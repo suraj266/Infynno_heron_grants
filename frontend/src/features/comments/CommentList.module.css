@@ -1,0 +1,52 @@
+.comments {
+  display: grid;
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.comment {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.content {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
+  /* Puts the name beside the middle of the avatar. */
+  padding-top: 0.25rem;
+}
+
+.author {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.time {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  white-space: nowrap;
+}
+
+.body {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--paper-soft);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.mention {
+  color: var(--accent);
+  font-weight: 600;
+}

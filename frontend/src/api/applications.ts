@@ -31,7 +31,7 @@ export const APPLICATIONS_KEY = ['applications'];
 const DETAIL = 'detail';
 const listKey = [...APPLICATIONS_KEY, 'list'];
 const detailKey = (id: number) => [...APPLICATIONS_KEY, DETAIL, id];
-const historyKey = (id: number) => [...APPLICATIONS_KEY, 'history', id];
+export const historyKey = (id: number) => [...APPLICATIONS_KEY, 'history', id];
 
 /** Everything about one application has its id in the third place of the key. Lists have none. */
 const isAbout = ({ queryKey }: Pick<Query, 'queryKey'>, id: number) => queryKey[2] === id;

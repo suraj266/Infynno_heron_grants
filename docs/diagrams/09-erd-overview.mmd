@@ -9,7 +9,7 @@ flowchart TB
     applicants; applicant_bank_accounts; reviewer_conflicts
   end
   subgraph core["Applications"]
-    applications; application_documents; application_review_users; reviews; payments
+    applications; application_documents; application_review_users; reviews; payments; application_comments; comment_mentions
   end
   subgraph ops["History and background work"]
     audit_events; webhook_endpoints; webhook_endpoint_events; webhook_deliveries; exports; jobs
@@ -20,5 +20,6 @@ flowchart TB
   review_rules --- review_rule_users & applications
   applicants --- applicant_bank_accounts & reviewer_conflicts & applications
   funding_rounds --- applications
-  applications --- application_documents & application_review_users & reviews & payments & audit_events & webhook_deliveries
+  application_comments --- comment_mentions
+  applications --- application_documents & application_review_users & reviews & payments & application_comments & audit_events & webhook_deliveries
   webhook_endpoints --- webhook_endpoint_events & webhook_deliveries

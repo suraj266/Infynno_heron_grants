@@ -85,6 +85,18 @@ Officers and Admins open **Applications**.
 
 Large files take a few minutes. You can close the panel and come back with the button **Exports**. Only you can download your files, and they are deleted after 7 days.
 
+### Write a comment
+
+Open an application and choose the tab **Comments**. Everyone who can open the application can write there.
+
+To ask someone in particular, type **@** and the start of their name, and choose them from the list. They get an email with your comment.
+
+![Comments with a mention](images/manual/32-comments.png)
+
+> A comment can't be changed or deleted later.
+
+If you could still review the application, you see only your own comments. Those of others appear when you have submitted your review. Until then, nobody can mention you there either.
+
 ### Your timezone and password
 
 Open **Profile**, at the bottom of the menu. Times across the app are shown in the timezone you choose here. Closing times of rounds and days in reports always use the organisation's timezone.
@@ -198,7 +210,7 @@ Choose **Submit review**, and confirm.
 
 > A submitted review can't be changed.
 
-You can't see the reviews of others until you have submitted yours. This keeps every review independent.
+You can't see the reviews and comments of others until you have submitted yours. This keeps every review independent.
 
 ### Declare a conflict of interest
 

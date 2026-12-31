@@ -366,3 +366,63 @@ describe('the mailer', () => {
     server.close();
   });
 });
+
+describe('a comment that mentions someone', () => {
+  /** An application in review, on which an Officer mentions two people. */
+  async function mention(body: string) {
+    const officer = await signInNewUser(db, app, 'officer');
+    const { organisationId } = officer;
+    const admin = await createTestUser(db, 'admin', organisationId);
+    const reviewer = await createTestUser(db, 'reviewer', organisationId);
+    const application = await createWaitingApplication(db, organisationId, {
+      sent_to_review_by: officer.id,
+      active_reviews: 1,
+      project_title: 'Books & boats',
+    });
+    await createTestReview(db, application, reviewer.id, { scores: SAMPLE_SCORES });
+    const response = await send(
+      officer.cookie,
+      'post',
+      `/applications/${application.id}/comments`,
+      {
+        body,
+        mentionedUserIds: [admin.id, reviewer.id, admin.id],
+      },
+    );
+    expect(response.status).toBe(201);
+    return { organisationId, officer, admin, reviewer, application };
+  }
+
+  it('is sent to everyone it mentions, with its text and a link they can open', async () => {
+    const { officer, admin, reviewer, application } = await mention(
+      'Is this <b>enough</b>?\n\nThanks',
+    );
+    expect(await queuedEmails()).toEqual(
+      [`mentioned ${admin.id}`, `mentioned ${reviewer.id}`].toSorted(),
+    );
+
+    const sent = await sendAll();
+    const emailTo = (address: string) => sent.find(({ to }) => to.address === address);
+    expect(sent).toHaveLength(2);
+    expect(emailTo(admin.email)?.subject).toBe(`${officer.name} mentioned you: Books & boats`);
+    expect(emailTo(admin.email)?.text).toContain('Is this <b>enough</b>?\n\nThanks');
+    expect(emailTo(admin.email)?.html).toContain('Is this &lt;b&gt;enough&lt;/b&gt;?');
+    expect(emailTo(admin.email)?.text).toContain(`${APP_URL}/applications/${application.id}`);
+    expect(emailTo(reviewer.email)?.text).toContain(`${APP_URL}/reviews/${application.id}`);
+  });
+
+  it('is not sent to someone who may not read it any more', async () => {
+    const { organisationId, admin, reviewer, application } = await mention('Have a look');
+    const applicantId = await insertTestApplicant(db, organisationId);
+    await db
+      .updateTable('applications')
+      .set({ applicant_id: applicantId, review_group: 'admins' })
+      .where('id', '=', application.id)
+      .execute();
+    // The reviewer has a conflict now, and the Admin could give a review.
+    await createTestConflict(db, organisationId, { userId: reviewer.id, applicantId });
+
+    expect(await queuedEmails()).toContain(`mentioned ${admin.id}`);
+    expect(await sendAll()).toEqual([]);
+  });
+});

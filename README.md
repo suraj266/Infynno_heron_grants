@@ -57,7 +57,7 @@ Open the same application in two browsers to see who else is looking at it, and 
 
 ## Features
 
-All 19 features that the brief asks for are built, and four of its five optional ones. What we left out, and why, is under [Notes](#what-we-left-out).
+All 19 features that the brief asks for are built, and its five optional ones too. What you may still look for is under [Notes](#what-we-left-out).
 
 ### Asked for in the brief
 
@@ -95,7 +95,7 @@ The technical requirements are met too: two copies of the API behind nginx, a ba
 | Webhook delivery log | Built | Every delivery with its answer, and a button to send it again |
 | Processing failures | Built | A page with the PDFs, emails, webhooks and exports that failed, and a button to run each again |
 | Metrics endpoint | Built | Numbers for Prometheus, see [Metrics](#metrics) |
-| Comments with @mentions | **Not built** | |
+| Comments with @mentions | Built | Everyone who may see an application can comment on it. Whoever is mentioned gets an email. Reviewers see the comments of others only after they have given their own review |
 
 ## 200,000 applications
 
@@ -168,6 +168,7 @@ All emails go to a local mailbox at http://localhost:8025. Nothing leaves the co
 | An applicant's bank account changes | All Admins |
 | An Admin moves a review to someone else | That person |
 | An application needs a review that nobody can give | All Admins |
+| A comment mentions someone | That person |
 
 ## When something fails
 
@@ -217,11 +218,7 @@ We spent most of the time on what is hard to repair later: organisations that ca
 
 ### What we left out
 
-From the brief, only one thing, and it is optional:
-
-- **Comments with @mentions.** We preferred to finish and test the other four optional features over starting a fifth close to the deadline.
-
-The brief doesn't ask for these, but you may look for them:
+Nothing that the brief asks for. You may look for these, though:
 
 - **Roles that an Admin can create.** The app has exactly the three roles of the brief. The code asks for permissions and never for a role, and roles have a table of their own, so [custom roles can be added](docs/decisions/018-roles-and-permissions.md) without touching the features.
 - **Inviting users by email and resetting a password.** An Admin sets the first password.

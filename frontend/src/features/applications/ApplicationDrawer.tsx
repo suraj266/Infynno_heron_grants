@@ -13,6 +13,7 @@ import { ProcessingChip } from '../../components/ProcessingChip';
 import { StateChip } from '../../components/StateChip';
 import { Tabs, type Tab } from '../../components/Tabs';
 import { usePageTitle } from '../../lib/usePageTitle';
+import { CommentsTab } from '../comments/CommentsTab';
 import { Viewers } from '../live/Viewers';
 import { ReviewsTab } from '../reviews/ReviewsTab';
 import { ApplicationActions } from './ApplicationActions';
@@ -156,6 +157,11 @@ function tabsFor(application: ApplicationDetail): Tab[] {
     ),
   };
   const others: Tab[] = [
+    {
+      id: 'comments',
+      label: 'Comments',
+      content: <CommentsTab applicationId={application.id} />,
+    },
     {
       id: 'document',
       label: 'Document',

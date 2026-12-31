@@ -118,6 +118,7 @@ Both APIs use one format, with a message that can be shown to a person:
 | Sign-in | `POST /api/session`, `GET /api/session`, `DELETE /api/session` |
 | Own profile | `PATCH /api/me` (timezone, password) |
 | Applications | `GET, POST /api/applications`, `GET, PATCH /api/applications/{id}`, `GET .../document`, `GET .../history`, `GET /api/applications/filter-options` (the rounds and reviewers to filter by) |
+| Comments | `GET, POST /api/applications/{id}/comments`. A comment has a `body` and the `mentionedUserIds`; the answer also says whom this person can mention |
 | Workflow | `POST /api/applications/{id}/` followed by `pick-up`, `assign`, `accept-late`, `send-to-review`, `decline`, `award` or `payment` |
 | Reviews | `GET /api/applications/to-review`; `POST /api/applications/{id}/reviews` takes a place; `PUT /api/reviews/{id}` submits scores; `POST /api/reviews/{id}/move`; `GET /api/applications/{id}/reviewers` lists who can take over a review or be added; `POST` to the same address adds a person to a named group (Admin) |
 | Applicants | `GET, POST /api/applicants`, `GET, PATCH /api/applicants/{id}`, `PUT /api/applicants/{id}/bank-account` |

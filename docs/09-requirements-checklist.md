@@ -37,7 +37,7 @@ The optional features were started only after every mandatory one was Done.
 | Webhook delivery log, with sending again | **Done** | `webhooks.test.ts`, `webhooks.test.tsx` |
 | Processing failures, with running again | **Done** | `failures.test.ts`: every kind, two Admins at once, the other organisation, conflicts of interest; `failures.test.tsx` |
 | Metrics | **Done** | `metrics.test.ts`, also without the database; `prometheus.test.ts` |
-| Comments with mentions | Not built | |
+| Comments with mentions | **Done** | `comments.test.ts`: who can read, write and be mentioned, with conflicts, the other organisation and reviews that are still open; `emails.test.ts`; `comments.test.tsx` |
 
 ## Technical requirements
 

@@ -14,7 +14,7 @@ Each stage ends with something that runs, follows the [coding standards](08-codi
 | 5 | Public API, webhooks, email | OpenAPI is published, and a test receiver verifies a signed webhook | **Done** Thu morning |
 | 6 | Reports, CSV export, seed, 200,000 applications | Loading takes under 10 minutes and lists stay fast | **Done** Thu morning |
 | 7 | Clean-machine test, README, Notes | A fresh clone works using only the README, it contains [everything the brief asks for](#what-the-readme-must-contain), and the assessors have access to the GitHub repository | Thu 2 to 5 pm |
-| + | Optional features: delivery log, rule preview, failures page, metrics | Each is finished and tested before the next one starts | **Done** Thu afternoon |
+| + | Optional features: delivery log, rule preview, failures page, metrics, comments with mentions | Each is finished and tested before the next one starts | **Done** Thu afternoon |
 
 ## What the demo data must contain
 

@@ -57,23 +57,31 @@ export const textLineSchema = z
     "Remove the characters that can't be shown",
   );
 
-/** The longest text that explains a decision. */
-const MAX_REASON_LENGTH = 1000;
+/** Text of one or more lines, trimmed. It refuses the same characters as `textLineSchema`. */
+export function textBlockSchema({
+  maxLength,
+  emptyMessage,
+}: {
+  maxLength: number;
+  emptyMessage: string;
+}) {
+  return z
+    .string()
+    .transform((text) => text.replaceAll('\r\n', '\n').trim())
+    .pipe(
+      z
+        .string()
+        .min(1, emptyMessage)
+        .max(maxLength, `Use at most ${maxLength} characters`)
+        .refine(
+          (text) => text.isWellFormed() && !/[^\P{Cc}\n]/u.test(text),
+          "Remove the characters that can't be shown",
+        ),
+    );
+}
 
 /** Why someone decided something, in one or more lines. It is shown to other people. */
-export const reasonSchema = z
-  .string()
-  .transform((text) => text.replaceAll('\r\n', '\n').trim())
-  .pipe(
-    z
-      .string()
-      .min(1, 'Enter a reason')
-      .max(MAX_REASON_LENGTH, `Use at most ${MAX_REASON_LENGTH} characters`)
-      .refine(
-        (text) => text.isWellFormed() && !/[^\P{Cc}\n]/u.test(text),
-        "Remove the characters that can't be shown",
-      ),
-  );
+export const reasonSchema = textBlockSchema({ maxLength: 1000, emptyMessage: 'Enter a reason' });
 
 /** A name that people give to something: trimmed and not empty. */
 export const nameSchema = textLineSchema

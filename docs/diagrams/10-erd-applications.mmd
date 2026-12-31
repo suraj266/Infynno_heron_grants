@@ -6,6 +6,8 @@ erDiagram
   applications ||--o{ reviews : "receives"
   applications ||--o{ application_review_users : "named reviewers"
   applications ||--o| payments : "paid by"
+  applications ||--o{ application_comments : "discussed in"
+  application_comments ||--o{ comment_mentions : "mentions"
   users ||--o{ reviews : "writes"
   users ||--o{ application_review_users : "named in"
   applicant_bank_accounts |o--o{ payments : "paid into"
@@ -51,6 +53,17 @@ erDiagram
     tinyint value_for_money
     tinyint score_tenths "generated"
     bigint active_reviewer_id "generated, UNIQUE"
+  }
+  application_comments {
+    bigint id PK
+    bigint application_id FK
+    bigint author_id FK
+    varchar body "never changed"
+    datetime created_at
+  }
+  comment_mentions {
+    bigint comment_id PK
+    bigint user_id PK
   }
   payments {
     bigint org_id PK

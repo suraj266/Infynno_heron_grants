@@ -52,8 +52,8 @@ it('applies every file once, however often it runs', async () => {
   expect(applied).toEqual(realFiles);
   expect(await pendingMigrations(db)).toEqual([]);
   expect(await runMigrations(db, logger)).toEqual([]);
-  // The 22 tables of the design, and the list of migrations itself.
-  expect(await countTables(db)).toBe(23);
+  // The 24 tables of the design, and the list of migrations itself.
+  expect(await countTables(db)).toBe(25);
 });
 
 it('can be started several times at the same moment', async () => {

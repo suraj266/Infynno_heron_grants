@@ -64,6 +64,7 @@ heron-grants/
 │   │   │   ├── applications/  Upload, list, workflow, awards, payments
 │   │   │   ├── extraction/    Reading values from PDFs
 │   │   │   ├── reviews/       Places and scoring
+│   │   │   ├── comments/      Comments and whom they mention
 │   │   │   ├── reports/
 │   │   │   ├── dashboard/     The numbers on the first page
 │   │   │   ├── exports/       CSV files

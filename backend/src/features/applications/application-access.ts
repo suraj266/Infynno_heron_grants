@@ -13,7 +13,9 @@ import {
   hasConflict,
   meetsCondition,
   personWith,
+  type PersonInQuery,
 } from '../reviews/review-eligibility.js';
+import { OVERSEEING_ROLES } from '../users/review-groups.js';
 
 /** The condition for the applications that this actor may see, for a query that reads them. */
 export function isVisibleTo(actor: Actor): Expression<SqlBool> {
@@ -36,6 +38,18 @@ function isVisibleToUser(actor: UserActor): Expression<SqlBool> {
 
 function seesAll(actor: Actor): Expression<SqlBool> {
   return expressionBuilder<Tables, 'applications'>().lit(can(actor, 'applications.view_all'));
+}
+
+/**
+ * The same rule for people who are not signed in here, such as the columns of joined users, to find
+ * out who else may see an application.
+ */
+export function isVisibleToPerson(person: PersonInQuery): Expression<SqlBool> {
+  const eb = expressionBuilder<Tables, 'applications'>();
+  return eb.and([
+    eb.not(hasConflict(person)),
+    eb.or([eb(person.role, 'in', OVERSEEING_ROLES), canTakePlace(person), hasActiveReview(person)]),
+  ]);
 }
 
 /** Whether this actor may see one application. False as well if it doesn't exist. */

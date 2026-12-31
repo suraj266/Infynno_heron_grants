@@ -13,6 +13,7 @@ export type EmailType =
   | 'review_moved'
   | 'reviewer_missing'
   | 'application_scored'
+  | 'mentioned'
   | 'bank_account_changed';
 
 interface FailureBase {

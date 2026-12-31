@@ -121,6 +121,7 @@ function subjectReference({ entityType, entityId, reviewerId }: StoredEntry): Re
     case 'review':
       return reviewerId === null ? null : { kind: 'user', id: reviewerId };
     case 'application':
+    case 'comment':
     case 'organisation':
       return null;
   }

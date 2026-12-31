@@ -216,6 +216,21 @@ interface ApplicationReviewUsersTable {
   user_id: number;
 }
 
+interface ApplicationCommentsTable {
+  id: Generated<number>;
+  org_id: number;
+  application_id: number;
+  author_id: number;
+  body: string;
+  created_at: Generated<Date>;
+}
+
+interface CommentMentionsTable {
+  org_id: number;
+  comment_id: number;
+  user_id: number;
+}
+
 interface ReviewsTable {
   id: Generated<number>;
   org_id: number;
@@ -342,6 +357,8 @@ export interface Tables {
   applications: ApplicationsTable;
   application_documents: ApplicationDocumentsTable;
   application_review_users: ApplicationReviewUsersTable;
+  application_comments: ApplicationCommentsTable;
+  comment_mentions: CommentMentionsTable;
   reviews: ReviewsTable;
   payments: PaymentsTable;
   audit_events: AuditEventsTable;

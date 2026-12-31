@@ -102,5 +102,6 @@ The group is emailed each time a place opens again.
 | An Admin moves a pending review | The new reviewer |
 | An application is scored | The person who sent it to review |
 | A bank account is entered or changed | All Admins. The email never contains the IBAN |
+| A comment mentions someone | That person, unless they may not read the comments any more when the email is sent |
 
 Each person gets their own email job, so one bad address doesn't cause repeats for everyone else.

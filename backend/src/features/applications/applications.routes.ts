@@ -12,6 +12,7 @@ import { currentSession } from '../../middleware/session.js';
 import { parseId, parseInput } from '../../middleware/validation.js';
 import type { Services } from '../../services.js';
 import { applicationHistoryRoutes } from '../audit/application-history.routes.js';
+import { applicationCommentsRoutes } from '../comments/application-comments.routes.js';
 import { applicationReviewsRoutes } from '../reviews/application-reviews.routes.js';
 import { ACTION_PERMISSIONS } from './application-actions.js';
 import { inlineDisposition } from './content-disposition.js';
@@ -22,15 +23,17 @@ import { receivedPdf, receivePdf } from './receive-pdf.js';
 export function applicationsRoutes(
   {
     applications,
+    comments,
     decisions,
     history,
     payments,
     reviews,
-  }: Pick<Services, 'applications' | 'decisions' | 'history' | 'payments' | 'reviews'>,
+  }: Pick<Services, 'applications' | 'comments' | 'decisions' | 'history' | 'payments' | 'reviews'>,
   requireSession: RequestHandler,
 ): Router {
   const router = Router();
   router.use(requireSession);
+  router.use(applicationCommentsRoutes(comments));
   router.use(applicationHistoryRoutes(history));
   router.use(applicationReviewsRoutes(reviews));
   router.use(decisionsRoutes(decisions, payments));

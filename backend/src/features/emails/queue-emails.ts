@@ -31,6 +31,13 @@ export const emailJobSchema = z.discriminatedUnion('type', [
     applicationId: idSchema,
   }),
   z.object({
+    type: z.literal('mentioned'),
+    ...recipient,
+    applicationId: idSchema,
+    /** The comment that mentions them. */
+    commentId: idSchema,
+  }),
+  z.object({
     type: z.literal('bank_account_changed'),
     ...recipient,
     applicantId: idSchema,
@@ -86,6 +93,15 @@ export function emailAboutScore(
   key: ApplicationKey,
 ): Promise<void> {
   return queueForEach(tx, [senderId], { type: 'application_scored', ...key });
+}
+
+/** Tells everyone whom a comment mentions. */
+export function emailAboutMention(
+  tx: Transaction,
+  mentionedUserIds: readonly number[],
+  comment: ApplicationKey & { commentId: number },
+): Promise<void> {
+  return queueForEach(tx, mentionedUserIds, { type: 'mentioned', ...comment });
 }
 
 /** Tells all Admins, also the one who did it, because the next payment goes to this account. */

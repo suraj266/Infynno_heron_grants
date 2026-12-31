@@ -21,6 +21,7 @@ const SENTENCES: Readonly<Record<AuditAction, string | ((entry: HistoryEntry) =>
   'application.updated': ({ changes }) =>
     'assignedOfficerId' in changes ? 'assigned the application' : 'corrected the application',
   'application.uploaded': 'uploaded the application',
+  'comment.added': 'commented on the application',
   'conflict.declared': 'declared a conflict of interest',
   'conflict.removed': 'removed a conflict of interest',
   'review.moved': 'moved a review to someone else',

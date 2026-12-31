@@ -101,5 +101,6 @@ Built once everything above worked, in this order:
 | Rule preview | While editing a rule, an Admin sees how many applications match its conditions, and the newest ten | It looks at the conditions only, not at the rules before it. It also says how many of them aren't decided yet, because only those could still be affected |
 | Processing failures | An Admin sees which PDFs, emails, webhooks and exports were given up on, and why, and can run each again | It goes away by itself once it is solved elsewhere, for example when someone enters the values by hand |
 | Metrics | Numbers for Prometheus, from each copy of the API | They are about all organisations together, and can't be reached from outside |
+| Comments with mentions | Everyone who may see an application can comment on it. Typing @ suggests names, and whoever is mentioned gets an email | Someone who could still review the application sees only their own comments, because those of others can give away a score. For the same reason nobody can mention them yet. A comment can't be changed or deleted, like the history |
 
-Not built: comments with mentions. OCR is out of scope in the brief.
+OCR is out of scope in the brief.
