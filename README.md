@@ -24,6 +24,16 @@ The first command creates the settings file, `.env`. The second builds and start
 
 The settings in `.env` work as they are, and [`.env.example`](.env.example) explains each one. To change one, such as a port that is already in use, edit `.env` and run the second command again.
 
+### What your computer needs
+
+| | At least | Runs smoothly |
+|---|---|---|
+| Processor | 2 cores, 64-bit (x86_64) | 4 cores or more |
+| Memory | 8 GB, with 4 GB for Docker | 16 GB, with 8 GB for Docker |
+| Free disk space | 10 GB | 20 GB |
+
+The first start needs an internet connection to download the images. With 200,000 applications loaded, all containers together used about 2 GB of memory. These numbers are estimates based on that; the app wasn't tested on a smaller computer.
+
 ## Demo logins
 
 Everyone's password is `heron-demo-2026`.
@@ -245,6 +255,21 @@ PDFs with text in English, as online forms and word processors make them. The va
 | **Duration** | Months, years or weeks, also in words, or worked out from the start and end date | A duration asked for in the same question as the start date |
 
 A value that isn't found stays empty. One that needs a second look, such as 03/04/2027 or an amount in another currency than the round's, gets a lower confidence and a warning. [Decision 9](docs/decisions/009-reading-pdfs.md) explains how it works and how often it is right.
+
+### Built with Claude Code
+
+I built this app with [Claude Code](https://claude.com/claude-code), using the model Claude Opus 5.6. It wrote the code, the tests and these documents. I decided what to build and in which order, how the folders and roles are set up and how the app should look. I also tried the running app and asked for corrections.
+
+| Skill | Used for |
+|---|---|
+| `design-postgres-tables` and `postgres-database-migration`, from pg-aiguide | The database design and the migrations, [adapted to MySQL](docs/03-database-design.md#how-we-used-pg-aiguide) |
+| `frontend-design` | The look of the pages |
+| `dataviz` | Charts and their colours |
+| `built-in-browser` | Checking the pages in a real browser |
+
+### The computer it was developed on
+
+A laptop with a 10-core, 64-bit processor, 32 GB of memory, a 512 GB NVMe SSD and Windows 11 Pro. Docker Desktop had about 16 GB of that memory. Loading the 200,000 applications took under 3 minutes there, and all tests about 4 minutes.
 
 ## How it is built
 
